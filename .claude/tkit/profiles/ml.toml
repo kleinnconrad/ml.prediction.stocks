@@ -1,0 +1,13 @@
+# Predictive analytics and ML (scikit-learn, PyTorch, XGBoost, ...): model file summaries, metric lines in run summaries
+# Defaults of the ml profile, merged over the core defaults and under the project's .claude/tkit.toml.
+# Use it together with the data profile: token-toolkit install . --profile data --profile ml
+
+[project]
+# Model files and arrays: never read raw (binary or huge), and pickles are never loaded to look at them.
+artifact_globs = ["*.pkl", "*.pickle", "*.joblib", "*.sav", "*.pt", "*.pth", "*.ckpt", "*.safetensors", "*.onnx",
+                  "*.h5", "*.keras", "*.pb", "*.tflite", "*.npy", "*.npz", "*.cbm", "*.lgb", "*.xgb", "*.ubj",
+                  "*.mlmodel", "mlruns/**", "wandb/**", "lightning_logs/**", "catboost_info/**"]
+
+[summary]
+# Lines of a run's output that always make it into the summary: model and backtest metrics.
+patterns = ['(?i)\b(auc|roc[ _-]?auc|pr[ _-]?auc|accuracy|precision|recall|f1|rmse|mse|mae|mape|r2|log[ _-]?loss|brier|sharpe|sortino|calmar|drawdown|hit[ _-]?rate|rank[ _-]?ic|uplift|lift|coverage)\b\s*[:=]']
