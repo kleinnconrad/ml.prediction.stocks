@@ -1,5 +1,18 @@
 # Agent Behavioral Rules for Stock Predictor
 
+## Table of Contents
+- [Fundamental Data Cache Maintenance](#fundamental-data-cache-maintenance)
+- [1. Directory Structure](#1-directory-structure)
+- [2. Dependencies](#2-dependencies)
+- [3. Environment Execution](#3-environment-execution)
+- [4. Code Quality & Formatting](#4-code-quality--formatting)
+- [5. Language & Documentation Style](#5-language--documentation-style)
+- [6. Linting & Validation](#6-linting--validation)
+- [7. Security Best Practices](#7-security-best-practices)
+- [8. Error Handling](#8-error-handling)
+- [9. Version Control & Committing](#9-version-control--committing)
+- [Working lean in this repo (tkit)](#working-lean-in-this-repo-tkit)
+
 ## Fundamental Data Cache Maintenance
 Whenever you start working on this repository, you MUST proactively check if the fundamental data cache is outdated.
 1. Check the current date. The fundamental data cache maintenance runs every month on the 15th (or the first session started after this date).
@@ -48,3 +61,17 @@ Whenever you start working on this repository, you MUST proactively check if the
 
 ## 9. Version Control & Committing
 - Never run `git commit` or `git push`, and never commit or push through GitHub tools or APIs, without the user's explicit approval of that specific commit. Prepare the changes locally, show the diff and the proposed commit message, and wait for approval. Approval of one commit does not extend to later commits.
+
+<!-- tkit:start utilities.toolkit.token: managed block, change .claude/tkit.toml instead -->
+## Working lean in this repo (tkit)
+`tkit` = `.claude/tkit/bin/tkit` (on PATH in Claude Code sessions; otherwise `sh .claude/tkit/bin/tkit ...`).
+- The session starts with a project map: files and their purpose, docs, targets, recent commits. Don't explore the tree again; `tkit map` reprints it.
+- Locate, then read narrowly: `tkit find NAME` (definition + uses), `tkit outline FILE` (symbols, sections, line ranges), then Read with offset/limit. `tkit show FILE SYMBOL` prints one function, constant or section.
+- Guards: a whole-file Read over the size limit is refused once and the file's outline is shown; re-reading an unchanged file is refused once. Repeat the call if you really need it.
+- Builds and tests run as targets: `tkit run NAME` or `tkit run affected` (skips targets whose inputs are unchanged; prints a summary and the metrics changes; full log: `tkit log NAME --grep=RE`). `tkit status`: what is stale. `tkit impact FILE`: what a file feeds.
+- Delegate, and ask for short answers: searches -> `Explore` (Haiku); running targets -> `task-runner` (Haiku); docs after a change -> `doc-sync` (Sonnet); review of a finished change -> `change-reviewer` (Sonnet). Design decisions and code edits stay in the main conversation.
+- Data: files under `data/` (and Parquet, SQLite, XLSX, ...) are never read whole: `tkit info FILE` gives records, fields, fill rates, ranges and frequent values; `tkit show FILE key.path` one JSON value; Read with limit <= 200 a few raw records. The map lists the data folders.
+- Content searches (Grep, output_mode content) go to the code: path `src`, `tests`, ... or glob `*.py`; one that covers a data folder is refused once. Questions about the data itself -> `data-probe` (Sonnet, aggregates only).
+- ML: model files (pickle, joblib, torch, NumPy, safetensors) are never read raw, and a pickle is never loaded just to look at it (loading runs code): `tkit info FILE` lists the classes it references and flags dangerous ones.
+- Results of a run: the target's metrics diff (`tkit run`) and `data-probe` for questions about reports and predictions; don't print data frames or whole reports in the main conversation.
+<!-- tkit:end -->

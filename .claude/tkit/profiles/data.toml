@@ -1,0 +1,13 @@
+# Data pipelines and analytics (record JSON, JSON Lines, CSV, Parquet, SQLite, XLSX): data summaries, data guards
+# Defaults of the data profile, merged over the core defaults and under the project's .claude/tkit.toml.
+
+[project]
+# Data files are never read raw: one line is a whole record, and a file can hold hundreds of thousands of them.
+# `tkit info FILE` profiles a file (records, fields, fill, ranges, frequent values); the data-probe subagent answers
+# questions about the data with aggregate queries. Data folders other than data/ go into the project's tkit.toml,
+# e.g. "artifacts/**/*.json".
+artifact_globs = ["data/**/*.json", "data/**/*.jsonl", "data/**/*.ndjson", "data/**/*.csv", "data/**/*.tsv",
+                  "data/**/*.xml", "data/**/*.html", "data/**/*.txt",
+                  "*.parquet", "*.feather", "*.arrow", "*.avro", "*.orc", "*.sqlite", "*.sqlite3", "*.db", "*.duckdb",
+                  "*.xlsx", "*.xlsm", "*.xls", "*.h5", "*.hdf5", "*.nc", "*.gz", "*.bz2", "*.xz", "*.zst", "*.zip",
+                  "*.7z", "*.tar"]
