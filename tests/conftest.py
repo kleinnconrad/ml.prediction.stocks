@@ -32,6 +32,7 @@ PINNED_STEP1_SETTINGS: Dict[str, Any] = {
     'step1_ffill_limit_days': 5,
     'step1_bootstrap_block_months': 6,
     'step1_bootstrap_seed': 0,
+    'step1_lift_groups': 10,
     'step1_min_validation_auc_lower': 0.5,
 }
 

@@ -57,19 +57,27 @@ A stock counts as a gain if its close 126 trading days later is at least 10% abo
 ## How Good Is the Model
 
 <!-- BEGIN GENERATED: model-metrics -->
-| Metric | Value |
-|---|---|
-| Out-of-sample AUC of the ranking (0.5 is chance) | 0.562 (95% interval 0.545 to 0.576) |
-| Test dates | 89 month-ends, 2019 to 2026 |
-| Test dates with an AUC above 0.5 | 93% |
-| Stocks in the top 10% that gained at least 10% | 40.1%, against 32.5% of all ranked stocks |
-| 126-day return of the top 10% minus all ranked stocks | +6.2 percentage points |
-| Model gate | passed |
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#4c78a8, #f58518"
+---
+xychart-beta
+    title "Stocks that gained at least 10% within 126 trading days, by score group"
+    x-axis "Score group (1 = top 10% of the daily ranking, 10 = bottom 10%)" ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+    y-axis "Share of the group (%)" 0 --> 45
+    bar [40.0, 37.4, 35.7, 34.4, 33.1, 31.7, 30.3, 28.6, 29.7, 24.7]
+    line [32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5]
+```
 
-Walk-forward validation, recomputed in the run of 2026-12-11.
+The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the line).
+
+Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.
 <!-- END GENERATED: model-metrics -->
 
-The nightly pipeline run rewrites these numbers as well. An AUC of 0.5 means the ranking is no better than chance. The model sits a few points above that: the edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
+The nightly pipeline run rewrites the chart and the numbers as well. If the model had no skill, all bars would end at the line; an AUC of 0.5 says the same. The edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
 
 ## Running It
 

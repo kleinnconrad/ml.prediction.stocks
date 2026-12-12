@@ -84,11 +84,33 @@ def test_a_failed_gate_and_an_empty_list_are_stated_without_a_table() -> None:
 def test_the_metrics_come_from_the_validation_of_the_report() -> None:
     metrics = render_model_metrics(_report())
     assert '| 0.562 (95% interval 0.545 to 0.576) |' in metrics
-    assert '| 89 month-ends, 2019 to 2026 |' in metrics
+    assert '| 89 month-ends from 2019 to 2026 |' in metrics
     assert '| Stocks in the top 10% that gained at least 10% | 40.1%, against 32.5% of all ranked stocks |' in metrics
     assert '| 126-day return of the top 10% minus all ranked stocks | +6.2 percentage points |' in metrics
     assert '| Model gate | passed |' in metrics
     assert 'failed (ci_lower_at_or_below_threshold)' in render_model_metrics(_report(gate_passed=False))
+
+
+def test_the_lift_chart_replaces_the_table_when_the_report_has_score_groups() -> None:
+    report = _report()
+    report['step1_model']['validation']['score_groups'] = [
+        {'group': 1, 'n': 300, 'hit_rate': 0.4, 'lift': 1.23, 'mean_fwd': 0.1},
+        {'group': 2, 'n': 300, 'hit_rate': 0.3312, 'lift': 1.02, 'mean_fwd': 0.03},
+        {'group': 3, 'n': 300, 'hit_rate': 0.2469, 'lift': 0.76, 'mean_fwd': 0.016},
+    ]
+    metrics = render_model_metrics(report)
+    lines = metrics.splitlines()
+    assert lines[0] == '```mermaid' and lines[7] == 'xychart-beta' and lines[13] == '```'
+    assert '      plotColorPalette: "#4c78a8, #f58518"' in lines
+    assert '    x-axis "Score group (1 = top 33% of the daily ranking, 3 = bottom 33%)" ["1", "2", "3"]' in lines
+    assert '    y-axis "Share of the group (%)" 0 --> 45' in lines
+    assert '    bar [40.0, 33.1, 24.7]' in lines
+    assert '    line [32.5, 32.5, 32.5]' in lines
+    assert 'In the top group, 40.0% of the stocks gained at least 10% within 126 trading days.' in metrics
+    assert 'In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the line).' in metrics
+    assert ('Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 '
+            '(95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.') in metrics
+    assert '| Metric | Value |' not in metrics
 
 
 def test_a_report_without_model_summary_renders_no_metrics_table() -> None:

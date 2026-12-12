@@ -139,6 +139,38 @@ def test_walk_forward_training_labels_end_before_the_first_test_date(step1_setti
     assert result.per_date['date'].max() <= scoring_date - pd.DateOffset(months=6)
 
 
+def test_score_groups_are_formed_within_each_date_and_pooled() -> None:
+    # Two dates with different score levels: grouping by the raw score would put every
+    # stock of the second date above every stock of the first one
+    index = pd.MultiIndex.from_product([pd.to_datetime(['2024-01-31', '2024-02-29']), list('ABCDEF')],
+                                       names=['date', 'ticker'])
+    scored = pd.DataFrame({'probability': [0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.96, 0.95, 0.94, 0.93, 0.92, 0.91],
+                           'y': [1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
+                           'fwd': [0.3, 0.2, 0.0, 0.1, -0.1, -0.2, 0.2, 0.0, 0.1, 0.0, -0.1, -0.3]}, index=index)
+    table = S.score_group_table([scored.iloc[:6], scored.iloc[6:]], n_groups=3)
+    assert [entry['group'] for entry in table] == [1, 2, 3]
+    assert [entry['n'] for entry in table] == [4, 4, 4]
+    assert [entry['hit_rate'] for entry in table] == [0.75, 0.5, 0.0]
+    assert [entry['lift'] for entry in table] == pytest.approx([1.8, 1.2, 0.0])
+    assert [entry['mean_fwd'] for entry in table] == pytest.approx([0.175, 0.05, -0.175])
+    # Ties are broken by ticker, as in the UP decision; fewer stocks than groups leave groups empty
+    tied = pd.Series([0.5, 0.5, 0.5, 0.5], index=list('DCBA'))
+    assert S.score_groups_of_date(tied, 2).tolist() == [2, 2, 1, 1]
+    assert S.score_groups_of_date(pd.Series([0.2, 0.9], index=list('AB')), 10).tolist() == [10, 5]
+    assert S.score_group_table([], n_groups=3) == []
+
+
+def test_the_validation_reports_the_lift_table_of_a_planted_signal(step1_settings: Settings) -> None:
+    panel = _long_panel(seed=3, signal=1.0)
+    scoring_date = panel.index.get_level_values('date').max()
+    result = S.walk_forward_validation(panel, ['r_x'], scoring_date, step1_settings)
+    groups = result.overall['score_groups']
+    assert [entry['group'] for entry in groups] == list(range(1, step1_settings['step1_lift_groups'] + 1))
+    assert sum(entry['n'] for entry in groups) == result.overall['n_test_rows']
+    assert groups[0]['hit_rate'] > result.overall['base_rate'] > groups[-1]['hit_rate']
+    assert groups[0]['lift'] > 1 > groups[-1]['lift']
+
+
 def test_a_year_without_training_rows_is_skipped_and_recorded(step1_settings: Settings) -> None:
     panel = _long_panel(start='2019-01-31', periods=30, seed=4)
     scoring_date = panel.index.get_level_values('date').max()
