@@ -136,6 +136,7 @@ def test_missing_markers_or_file_are_logged_and_do_not_stop_the_run(tmp_path: Pa
         assert update_readme(str(readme), _report(), 10) is False
         assert update_readme(str(tmp_path / 'missing.md'), _report(), 10) is False
     assert readme.read_text(encoding='utf-8') == '# Title without markers\n'
+    assert len([r for r in caplog.records if 'were not updated' in r.message]) == 2
 
 
 def test_a_malformed_report_leaves_the_readme_unchanged(tmp_path: Path) -> None:
@@ -146,4 +147,3 @@ def test_a_malformed_report_leaves_the_readme_unchanged(tmp_path: Path) -> None:
     assert update_readme(str(readme), report, 10) is False
     assert readme.read_text(encoding='utf-8') == _readme()
     assert list(tmp_path.iterdir()) == [readme]
-    assert len([r for r in caplog.records if 'were not updated' in r.message]) == 2
