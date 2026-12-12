@@ -67,12 +67,29 @@ config:
 xychart-beta
     title "Stocks that gained at least 10% within 126 trading days, by score group"
     x-axis "Score group (1 = top 10% of the daily ranking, 10 = bottom 10%)" ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
-    y-axis "Share of the group (%)" 0 --> 45
+    y-axis "Share of the group (%)" 20 --> 45
     bar [40.0, 37.4, 35.7, 34.4, 33.1, 31.7, 30.3, 28.6, 29.7, 24.7]
     line [32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5]
 ```
 
-The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the line).
+The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#4c78a8, #f58518"
+---
+xychart-beta
+    title "Mean return over the next 126 trading days, by score group"
+    x-axis "Score group (1 = top 10% of the daily ranking, 10 = bottom 10%)" ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+    y-axis "Mean return (%)" 0 --> 12
+    bar [10.0, 6.6, 5.4, 4.0, 2.8, 2.4, 1.7, 0.9, 3.3, 1.6]
+    line [3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9]
+```
+
+The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group and 3.9% for all ranked stocks (the line).
 
 Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.
 <!-- END GENERATED: model-metrics -->
