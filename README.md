@@ -19,23 +19,24 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 ## Current buy candidates
 
 <!-- BEGIN GENERATED: buy-candidates -->
-13 stocks out of 359 ranked passed both steps in the run of 2026-12-11 on the closing prices of 2026-12-10.
+14 stocks out of 360 ranked passed both steps in the run of 2026-12-12 on the closing prices of 2026-12-11.
 
 | Step 1 rank | Company | Ticker | Close (EUR) | Step 2 rules met |
 |---:|---|---|---:|---|
-| 4 | AIXTRON SE NA O.N. | AIXA.DE | 28.45 | 6 of 6 |
-| 5 | JENOPTIK AG NA O.N. | JEN.DE | 35.68 | 9 of 10 |
-| 7 | REDCARE PHARMACY INH. | RDC.DE | 64.10 | 9 of 10 |
-| 9 | SMA SOLAR TECHNOL.AG | S92.DE | 49.88 | 9 of 9 |
-| 11 | GFT TECHNOLOGIES SE | GFT.DE | 25.00 | 8 of 9 |
-| 12 | DRAEGERWERK VZO O.N. | DRW3.DE | 126.00 | 9 of 10 |
-| 16 | HENSOLDT AG INH O.N. | HAG.DE | 94.52 | 9 of 10 |
-| 17 | NORDEX SE O.N. | NDX1.DE | 38.84 | 9 of 10 |
-| 22 | BASLER AG O.N. | BSL.DE | 22.70 | 9 of 10 |
-| 24 | SIEMENS ENERGY AG NA O.N. | ENR.DE | 125.34 | 9 of 10 |
-| 26 | NAGARRO SE NA O.N. | NA9.DE | 78.00 | 7 of 10 |
-| 31 | SAP SE O.N. | SAP.DE | 186.60 | 7 of 10 |
-| 34 | IONOS GROUP SE NA O.N. | IOS.DE | 36.14 | 7 of 10 |
+| 4 | AIXTRON SE NA O.N. | AIXA.DE | 29.19 | 6 of 6 |
+| 5 | JENOPTIK AG NA O.N. | JEN.DE | 35.92 | 9 of 10 |
+| 7 | SMA SOLAR TECHNOL.AG | S92.DE | 49.74 | 9 of 9 |
+| 8 | REDCARE PHARMACY INH. | RDC.DE | 62.30 | 9 of 10 |
+| 11 | DRAEGERWERK VZO O.N. | DRW3.DE | 124.20 | 9 of 10 |
+| 12 | GFT TECHNOLOGIES SE | GFT.DE | 24.65 | 8 of 9 |
+| 15 | NORDEX SE O.N. | NDX1.DE | 38.10 | 9 of 10 |
+| 18 | SIEMENS ENERGY AG NA O.N. | ENR.DE | 123.02 | 9 of 10 |
+| 19 | HENSOLDT AG INH O.N. | HAG.DE | 94.18 | 9 of 10 |
+| 20 | BASLER AG O.N. | BSL.DE | 22.30 | 9 of 10 |
+| 26 | NAGARRO SE NA O.N. | NA9.DE | 79.10 | 7 of 10 |
+| 30 | SAP SE O.N. | SAP.DE | 183.12 | 7 of 10 |
+| 34 | IONOS GROUP SE NA O.N. | IOS.DE | 35.28 | 7 of 10 |
+| 35 | PVA TEPLA AG O.N. | TPE.DE | 24.60 | 8 of 9 |
 
 1 more at or below EUR 10 is left out, as on the dashboard. Step 2 read the financial statements cached on 2026-11-24.
 <!-- END GENERATED: buy-candidates -->
@@ -65,7 +66,7 @@ The stocks of every test date are split into 10 groups of equal size by their mo
 
 The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group and 3.9% for all ranked stocks. Without 2020, the best year of the top group, its mean return was 5.7%, against 0.6% for all ranked stocks.
 
-Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.
+Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-12.
 <!-- END GENERATED: model-metrics -->
 
 The nightly pipeline run redraws the charts and rewrites the numbers as well. If the model had no skill, all bars would end at the dashed line; an AUC of 0.5 says the same. The edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
