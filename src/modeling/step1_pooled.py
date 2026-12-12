@@ -55,7 +55,7 @@ SUMMARY_PARAMETER_KEYS = (
     'step1_l2_c', 'step1_solver_tol', 'step1_max_iter', 'step1_up_share', 'step1_min_price_eur',
     'step1_min_history_days', 'step1_ffill_limit_days', 'step1_validation_years', 'step1_min_stocks_per_date',
     'step1_bootstrap_block_months', 'step1_bootstrap_replications', 'step1_bootstrap_seed',
-    'step1_min_validation_auc_lower',
+    'step1_lift_groups', 'step1_min_validation_auc_lower',
 )
 
 
@@ -262,7 +262,8 @@ class ValidationResult:
         years (List[Dict[str, Any]]): One entry per test year (fitted or skipped with a
             status); the coefficients of a fitted year are keyed by feature name, as in the
             model summary.
-        overall (Dict[str, Any]): Metrics over all test dates, including the bootstrap CI.
+        overall (Dict[str, Any]): Metrics over all test dates, including the bootstrap CI
+            and the lift table (`score_groups`, `top_group_without_best_year`).
         per_date (pd.DataFrame): One row per test date (date, year, n, auc, n_top,
             top_hit_rate, base_rate, top_fwd, universe_fwd, top_minus_universe_fwd).
     """
@@ -305,6 +306,108 @@ def per_date_table(test: pd.DataFrame, year: int, up_share: float, min_stocks: i
             'top_minus_universe_fwd': top_fwd - universe_fwd,
         })
     return pd.DataFrame(rows, columns=PER_DATE_COLUMNS)
+
+
+def score_groups_of_date(probability: pd.Series, n_groups: int) -> np.ndarray:
+    """
+    Splits the stocks of one date into groups of (almost) equal size by their rank.
+
+    Group 1 holds the highest probabilities; ties are broken as in the UP decision.
+
+    Args:
+        probability (pd.Series): Probabilities indexed by ticker.
+        n_groups (int): Number of groups.
+
+    Returns:
+        np.ndarray: Group numbers (1..n_groups) aligned with `probability`.
+    """
+    ranks = rank_by_probability(probability).to_numpy()
+    return np.ceil(ranks * n_groups / len(ranks)).astype(int)
+
+
+def _score_group_rows(scored: Sequence[pd.DataFrame], n_groups: int) -> pd.DataFrame:
+    """
+    Assigns every scored test row to its score group within its date.
+
+    Args:
+        scored (Sequence[pd.DataFrame]): Scored test rows of the fitted years, indexed by
+            (date, ticker) with y, fwd and probability.
+        n_groups (int): Number of groups per date.
+
+    Returns:
+        pd.DataFrame: One row per test row with year, score_group, y and fwd (empty
+        without test rows).
+    """
+    parts = []
+    for frame in scored:
+        for date, group in frame.groupby(level='date', sort=False):
+            prob = pd.Series(group['probability'].to_numpy(), index=group.index.get_level_values('ticker'))
+            parts.append(pd.DataFrame({'year': pd.Timestamp(date).year,
+                                       'score_group': score_groups_of_date(prob, n_groups),
+                                       'y': group['y'].to_numpy(dtype=float),
+                                       'fwd': group['fwd'].to_numpy(dtype=float)}))
+    if not parts:
+        return pd.DataFrame(columns=['year', 'score_group', 'y', 'fwd'])
+    return pd.concat(parts, ignore_index=True)
+
+
+def score_group_table(scored: Sequence[pd.DataFrame], n_groups: int) -> List[Dict[str, Any]]:
+    """
+    Lift table of the out-of-sample scores: hit rate and forward return per score group.
+
+    The groups are formed within each test date, because the model ranks the stocks of
+    one date against each other and the share of positive stocks differs between dates.
+    The rows of all dates are then pooled per group.
+
+    Args:
+        scored (Sequence[pd.DataFrame]): Scored test rows of the fitted years, indexed by
+            (date, ticker) with y, fwd and probability.
+        n_groups (int): Number of groups per date.
+
+    Returns:
+        List[Dict[str, Any]]: One entry per non-empty group (group, n, hit_rate, lift,
+        mean_fwd), ordered from the highest scores (1) to the lowest. `lift` is the hit
+        rate divided by the hit rate of all rows.
+    """
+    rows = _score_group_rows(scored, n_groups)
+    if rows.empty:
+        return []
+    base_rate = float(rows['y'].mean())
+    table = rows.groupby('score_group', sort=True).agg(
+        n=('y', 'size'), hit_rate=('y', 'mean'), mean_fwd=('fwd', 'mean'))
+    return [{'group': int(number), 'n': int(row['n']), 'hit_rate': _num(row['hit_rate']),
+             'lift': _num(row['hit_rate'] / base_rate) if base_rate > 0 else None,
+             'mean_fwd': _num(row['mean_fwd'])}
+            for number, row in table.iterrows()]
+
+
+def top_group_without_best_year(scored: Sequence[pd.DataFrame], n_groups: int) -> Optional[Dict[str, Any]]:
+    """
+    Mean forward return of the top score group without the test year that helped it most.
+
+    The pooled mean return of a group can rest on one year. This is the same mean after
+    the rows of the year with the highest mean forward return of the top group are left
+    out, together with the mean of all rows of the remaining years for comparison.
+
+    Args:
+        scored (Sequence[pd.DataFrame]): Scored test rows of the fitted years, indexed by
+            (date, ticker) with y, fwd and probability.
+        n_groups (int): Number of groups per date.
+
+    Returns:
+        Optional[Dict[str, Any]]: year (the year left out), mean_fwd (top group, other
+        years) and all_mean_fwd (all rows, other years); None with fewer than two test
+        years.
+    """
+    rows = _score_group_rows(scored, n_groups)
+    top = rows[rows['score_group'] == 1]
+    yearly = top.groupby('year')['fwd'].mean()
+    if len(yearly) < 2:
+        return None
+    best_year = int(yearly.idxmax())
+    return {'year': best_year,
+            'mean_fwd': _num(top.loc[top['year'] != best_year, 'fwd'].mean()),
+            'all_mean_fwd': _num(rows.loc[rows['year'] != best_year, 'fwd'].mean())}
 
 
 @dataclass
@@ -393,7 +496,8 @@ def walk_forward_validation(long_panel: pd.DataFrame, feature_cols: Sequence[str
 
     Returns:
         ValidationResult: Per-year metrics (coefficients keyed by feature name), overall
-        metrics with the bootstrap CI, and the per-date table.
+        metrics with the bootstrap CI and the lift table per score group, and the per-date
+        table.
     """
     scoring_date = pd.Timestamp(scoring_date)
     up_share = float(settings['step1_up_share'])
@@ -408,6 +512,7 @@ def walk_forward_validation(long_panel: pd.DataFrame, feature_cols: Sequence[str
 
     years: List[Dict[str, Any]] = []
     tables: List[pd.DataFrame] = []
+    scored_rows: List[pd.DataFrame] = []
     pooled_top_hits, pooled_top_rows, pooled_y_sum, pooled_rows = 0.0, 0, 0.0, 0
     for window in walk_forward_windows(dates, label_end, y, scoring_date, int(settings['step1_validation_years']),
                                        int(settings['step1_history_years'])):
@@ -423,6 +528,7 @@ def walk_forward_validation(long_panel: pd.DataFrame, feature_cols: Sequence[str
         scored['probability'] = p_test
         table = per_date_table(scored, year, up_share, min_stocks)
         tables.append(table)
+        scored_rows.append(scored)
 
         y_test = y[test]
         top_rows = int(table['n_top'].sum())
@@ -472,6 +578,8 @@ def walk_forward_validation(long_panel: pd.DataFrame, feature_cols: Sequence[str
         'oos_auc_mean': _num(_mean([entry['oos_auc'] for entry in fitted if entry['oos_auc'] is not None])),
         'n_years_fitted': len(fitted),
         'n_test_rows': pooled_rows,
+        'score_groups': score_group_table(scored_rows, int(settings['step1_lift_groups'])),
+        'top_group_without_best_year': top_group_without_best_year(scored_rows, int(settings['step1_lift_groups'])),
     }
     return ValidationResult(years=years, overall=overall, per_date=per_date)
 

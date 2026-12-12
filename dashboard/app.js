@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         d => isPlainObject(d.step1_model) && d.step1_model.model === 'pooled_cross_sectional_logit');
 
       // Stocks priced at or below min_price_eur (settings.yaml, 10 EUR) are hidden from all KPIs and
-      // tables; the uplift evaluation excludes them as well (documented in the README)
+      // tables; the uplift evaluation excludes them as well (documented in docs/DOCUMENTATION.md)
       const minPrice = typeof parameters.min_price_eur === 'number' ? parameters.min_price_eur : 10;
       const suppressedLabel = document.getElementById('kpi-suppressed-label');
       if (suppressedLabel) suppressedLabel.textContent = `Suppressed (<= ${minPrice}€)`;

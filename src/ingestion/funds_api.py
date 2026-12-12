@@ -28,14 +28,23 @@ def write_cache_manifest(updated: date, tickers_cached: int) -> None:
         json.dump({"last_updated": updated.isoformat(), "tickers_cached": tickers_cached}, f, indent=2)
         f.write("\n")
 
-def cache_age_days(today: Optional[date] = None) -> Optional[int]:
+def cache_last_updated() -> Optional[date]:
     """
-    Returns the age of the fundamentals cache in days, or None if it is unknown.
+    Returns the date of the last refresh of the fundamentals cache, or None if the
+    manifest is missing.
     """
     if not os.path.exists(MANIFEST_PATH):
         return None
     with open(MANIFEST_PATH, 'r', encoding='utf-8') as f:
-        last_updated = date.fromisoformat(json.load(f)['last_updated'])
+        return date.fromisoformat(json.load(f)['last_updated'])
+
+def cache_age_days(today: Optional[date] = None) -> Optional[int]:
+    """
+    Returns the age of the fundamentals cache in days, or None if it is unknown.
+    """
+    last_updated = cache_last_updated()
+    if last_updated is None:
+        return None
     return ((today or date.today()) - last_updated).days
 
 def warn_if_cache_is_stale() -> None:

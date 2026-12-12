@@ -3,7 +3,8 @@ GitHub Actions entry point of the consolidation (job `consolidate-and-commit`).
 
 Merges the prediction payloads of the Step 2 shard artifacts into one payload per ticker
 and publishes full_batch_report.json (with the Step 1 model summary as the key
-`step1_model`), final_buy_signals.csv and the dated history archive.
+`step1_model`), final_buy_signals.csv and the dated history archive. It also rewrites the
+buy candidates and the model metrics in the root README.md from the report.
 """
 import os
 import sys
@@ -13,6 +14,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import logging
 import argparse
+from pathlib import Path
 from config.settings import load_settings
 from src.orchestration.logging_setup import configure_logging
 from src.orchestration.report import consolidate_predictions, find_prediction_files, load_model_summary, publish_report
@@ -35,6 +37,8 @@ def main() -> None:
                              "as the report key step1_model")
     parser.add_argument("--out-dir", default=os.path.join("data", "processed"),
                         help="Directory for full_batch_report.json, final_buy_signals.csv and history/")
+    parser.add_argument("--readme", default=str(Path(__file__).resolve().parent.parent / "README.md"),
+                        help="README.md whose generated sections (buy candidates, model metrics) are updated")
     args = parser.parse_args()
     configure_logging()
 
@@ -44,7 +48,8 @@ def main() -> None:
 
     predictions = consolidate_predictions(prediction_files)
     publish_report(predictions, load_settings(), args.out_dir,
-                   step1_model_summary=load_model_summary(args.model_summary_glob))
+                   step1_model_summary=load_model_summary(args.model_summary_glob),
+                   readme_path=args.readme)
 
 if __name__ == "__main__":
     main()
