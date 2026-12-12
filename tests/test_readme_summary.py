@@ -1,17 +1,21 @@
 """
 Offline tests of the generated README sections (src/orchestration/readme_summary.py):
 the buy-candidate table with the dashboard price filter, the validation metrics, the
-replacement between the marker comments and the behavior without markers or file.
+lift charts, the replacement between the marker comments and the behavior without
+markers or file.
 """
 import logging
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
+from xml.etree import ElementTree
 
 import pytest
 
-from src.orchestration.readme_summary import (BUY_CANDIDATES_BLOCK, MODEL_METRICS_BLOCK, axis_bounds, block_markers,
-                                              render_buy_candidates, render_model_metrics, replace_block,
+from src.orchestration.lift_chart import axis_ticks, bar_axis_ticks
+from src.orchestration.readme_summary import (BUY_CANDIDATES_BLOCK, CHART_DIR, HIT_RATE_CHART, MODEL_METRICS_BLOCK,
+                                              RETURN_CHART, block_markers, render_buy_candidates,
+                                              render_lift_charts, render_model_metrics, replace_block,
                                               update_readme)
 from src.orchestration.report import publish_report
 
@@ -91,43 +95,57 @@ def test_the_metrics_come_from_the_validation_of_the_report() -> None:
     assert 'failed (ci_lower_at_or_below_threshold)' in render_model_metrics(_report(gate_passed=False))
 
 
-def test_two_lift_charts_replace_the_table_when_the_report_has_score_groups() -> None:
+def _report_with_groups() -> Dict[str, Any]:
+    """Builds the batch report with a lift table of three score groups."""
     report = _report()
     report['step1_model']['validation']['score_groups'] = [
         {'group': 1, 'n': 300, 'hit_rate': 0.4, 'lift': 1.23, 'mean_fwd': 0.0999},
         {'group': 2, 'n': 300, 'hit_rate': 0.3312, 'lift': 1.02, 'mean_fwd': 0.03},
-        {'group': 3, 'n': 300, 'hit_rate': 0.2469, 'lift': 0.76, 'mean_fwd': 0.016},
+        {'group': 3, 'n': 300, 'hit_rate': 0.2469, 'lift': 0.76, 'mean_fwd': -0.016},
     ]
-    metrics = render_model_metrics(report)
-    hit_chart, return_chart = [chart.splitlines() for chart in metrics.split('```mermaid')[1:]]
-    for chart in (hit_chart, return_chart):
-        assert chart[7] == 'xychart-beta' and chart[13] == '```'
-        assert '      plotColorPalette: "#4c78a8, #f58518"' in chart
-        assert '    x-axis "Score group (1 = top 33% of the daily ranking, 3 = bottom 33%)" ["1", "2", "3"]' in chart
-    assert '    title "Stocks that gained at least 10% within 126 trading days, by score group"' in hit_chart
-    assert '    y-axis "Share of the group (%)" 20 --> 45' in hit_chart
-    assert '    bar [40.0, 33.1, 24.7]' in hit_chart
-    assert '    line [32.5, 32.5, 32.5]' in hit_chart
-    assert '    title "Mean return over the next 126 trading days, by score group"' in return_chart
-    assert '    y-axis "Mean return (%)" 0 --> 12' in return_chart
-    assert '    bar [10.0, 3.0, 1.6]' in return_chart
-    assert '    line [4.9, 4.9, 4.9]' in return_chart
+    return report
+
+
+def test_two_lift_charts_replace_the_table_when_the_report_has_score_groups() -> None:
+    metrics = render_model_metrics(_report_with_groups())
+    assert f"]({CHART_DIR}/{HIT_RATE_CHART})" in metrics and f"]({CHART_DIR}/{RETURN_CHART})" in metrics
     assert 'In the top group, 40.0% of the stocks gained at least 10% within 126 trading days.' in metrics
-    assert 'In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the line).' in metrics
+    assert 'In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the dashed line).' in metrics
     assert 'The axis starts at 20%, not at zero' in metrics
-    assert ('The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group '
-            'and 4.9% for all ranked stocks (the line).') in metrics
+    assert ('The mean return over those 126 trading days was 10.0% in the top group, -1.6% in the bottom group '
+            'and 3.8% for all ranked stocks.') in metrics
     assert ('Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 '
             '(95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.') in metrics
     assert '| Metric | Value |' not in metrics
 
 
-def test_the_axis_of_the_hit_rates_starts_below_the_smallest_bar_and_never_below_zero() -> None:
-    assert axis_bounds([24.7, 40.0], 5.0, from_zero=False) == (20.0, 45.0)
-    assert axis_bounds([25.0, 40.0], 5.0, from_zero=False) == (20.0, 45.0)
-    assert axis_bounds([3.0, 12.0], 5.0, from_zero=False) == (0.0, 15.0)
-    assert axis_bounds([0.9, 10.0], 2.0, from_zero=True) == (0.0, 12.0)
-    assert axis_bounds([-1.5, 3.0], 2.0, from_zero=True) == (-2.0, 4.0)
+def test_the_charts_draw_one_bar_per_group_and_a_reference_line() -> None:
+    charts = render_lift_charts(_report_with_groups())
+    assert sorted(charts) == sorted([HIT_RATE_CHART, RETURN_CHART])
+    for svg in charts.values():
+        ElementTree.fromstring(svg)  # well-formed XML
+        assert svg.count('<path class="bar"') == 3
+        assert svg.count('<line class="reference"') == 1
+        assert 'prefers-color-scheme: dark' in svg
+    hit, ret = charts[HIT_RATE_CHART], charts[RETURN_CHART]
+    assert '>Share of stocks that gained at least 10% within 126 trading days</text>' in hit
+    assert '>40.0%</text>' in hit and '>24.7%</text>' in hit and '>32.5%</text>' in hit
+    assert '>33.1%</text>' not in hit                             # only the first and the last bar are labeled
+    assert '>20%</text>' in hit and '>0%</text>' not in hit      # the axis starts below the smallest bar
+    assert '>0%</text>' in ret and '>-5%</text>' in ret          # the return axis contains zero
+    assert '>10.0%</text>' in ret and '>-1.6%</text>' in ret and '>3.8%</text>' in ret
+    assert render_lift_charts(_report()) == {}
+
+
+def test_axis_ticks_enclose_the_values_with_round_steps() -> None:
+    assert axis_ticks(24.7, 40.0, include_zero=False) == [20, 25, 30, 35, 40]
+    assert axis_ticks(0.9, 10.0, include_zero=True) == [0, 2, 4, 6, 8, 10]
+    assert axis_ticks(-3.0, 17.0, include_zero=True) == [-5, 0, 5, 10, 15, 20]
+    assert axis_ticks(5.0, 5.0, include_zero=False) == [5.0, 5.2, 5.4, 5.6, 5.8, 6.0]
+    # A bar chart that does not start at zero keeps a tick below its smallest bar
+    assert bar_axis_ticks([25.0, 40.0], 32.0, include_zero=False) == [20, 25, 30, 35, 40]
+    assert bar_axis_ticks([24.7, 40.0], 32.0, include_zero=False) == [20, 25, 30, 35, 40]
+    assert bar_axis_ticks([1.0, 10.0], 4.0, include_zero=True) == [0, 2, 4, 6, 8, 10]
 
 
 def test_a_report_without_model_summary_renders_no_metrics_table() -> None:
@@ -186,3 +204,12 @@ def test_a_malformed_report_leaves_the_readme_unchanged(tmp_path: Path) -> None:
     assert update_readme(str(readme), report, 10) is False
     assert readme.read_text(encoding='utf-8') == _readme()
     assert list(tmp_path.iterdir()) == [readme]
+
+
+def test_the_charts_are_written_next_to_the_readme(tmp_path: Path) -> None:
+    readme = tmp_path / 'README.md'
+    readme.write_text(_readme(), encoding='utf-8')
+    assert update_readme(str(readme), _report_with_groups(), 10) is True
+    chart_dir = tmp_path.joinpath(*CHART_DIR.split('/'))
+    assert sorted(path.name for path in chart_dir.iterdir()) == sorted([HIT_RATE_CHART, RETURN_CHART])
+    assert f"]({CHART_DIR}/{HIT_RATE_CHART})" in readme.read_text(encoding='utf-8')

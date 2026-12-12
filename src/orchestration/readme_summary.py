@@ -1,27 +1,28 @@
 """
 Generated sections of the root README.md: the table of the current buy candidates and
 the validation of the Step 1 model (hit rate and mean forward return per score group as
-charts, AUC and model gate). Both are rendered from the published batch
+SVG charts under docs/charts, AUC and model gate). Both are rendered from the published batch
 report and written between marker comments, so the nightly consolidation keeps them
 current (scripts/04_consolidate.py).
 """
 import logging
-import math
 import os
 import re
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
+
+from .json_exporter import write_text_atomic
+from .lift_chart import bar_axis_ticks, render_bar_chart
 
 logger = logging.getLogger(__name__)
 
 BUY_CANDIDATES_BLOCK = 'buy-candidates'
 MODEL_METRICS_BLOCK = 'model-metrics'
 NOT_AVAILABLE = 'n/a'
-# Colors of the lift chart (bars, line of all ranked stocks); legible on light and dark pages
-LIFT_CHART_COLORS = ('#4c78a8', '#f58518')
-# Spacing of the y-axis ends of the two lift charts, in percent
-HIT_RATE_AXIS_STEP = 5.0
-RETURN_AXIS_STEP = 2.0
+# Lift charts: folder relative to the README and the file names
+CHART_DIR = 'docs/charts'
+HIT_RATE_CHART = 'lift_hit_rate.svg'
+RETURN_CHART = 'lift_mean_return.svg'
 
 
 def block_markers(name: str) -> Tuple[str, str]:
@@ -157,78 +158,58 @@ def _gate_text(gate: Dict[str, Any]) -> str:
     return {True: "passed", False: f"failed ({gate.get('reason')})"}.get(gate.get('passed'), NOT_AVAILABLE)
 
 
-def axis_bounds(values: List[float], step: float, from_zero: bool) -> Tuple[float, float]:
-    """
-    Returns the lower and upper end of a chart axis as multiples of `step`.
+def _lift_groups(report: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Returns the score groups of a report's validation that can be charted."""
+    validation = (report.get('step1_model') or {}).get('validation') or {}
+    candidates = [g for g in validation.get('score_groups') or []
+                  if g.get('hit_rate') is not None and g.get('mean_fwd') is not None and g.get('n')]
+    return candidates if len(candidates) >= 2 and validation.get('base_rate') is not None else []
 
-    The upper end lies above the largest value. With `from_zero` the axis starts at zero
-    (or below the smallest value if it is negative). Otherwise it starts at the multiple
-    of `step` below the smallest value, so that every bar keeps a visible height and the
-    differences between the bars take up most of the chart.
+
+def _mean_return(groups: List[Dict[str, Any]]) -> float:
+    """Returns the mean forward return of all rows of the score groups, in percent."""
+    return 100 * sum(g['n'] * g['mean_fwd'] for g in groups) / sum(g['n'] for g in groups)
+
+
+def render_lift_charts(report: Dict[str, Any]) -> Dict[str, str]:
+    """
+    Renders the two lift charts of a batch report as SVG documents.
 
     Args:
-        values (List[float]): All values drawn in the chart.
-        step (float): Spacing of the axis ends.
-        from_zero (bool): Whether the axis includes zero.
+        report (Dict[str, Any]): The published batch report.
 
     Returns:
-        Tuple[float, float]: Lower and upper end of the axis.
+        Dict[str, str]: SVG text by file name (HIT_RATE_CHART, RETURN_CHART); empty if
+        the report has no lift table.
     """
-    upper = step * (math.floor(max(values) / step) + 1)
-    lower = step * (math.ceil(min(values) / step) - 1)
-    if from_zero:
-        lower = min(0.0, lower)
-    elif min(values) >= 0:
-        lower = max(0.0, lower)
-    return lower, upper
-
-
-def render_group_chart(title: str, y_label: str, groups: List[Dict[str, Any]], values: List[float],
-                       reference: float, step: float, from_zero: bool) -> str:
-    """
-    Renders one value per score group as a Mermaid bar chart with a flat reference line.
-
-    Args:
-        title (str): Chart title.
-        y_label (str): Label of the y-axis.
-        groups (List[Dict[str, Any]]): Score groups of the validation, ordered from the
-            highest scores to the lowest.
-        values (List[float]): Bar heights, one per group.
-        reference (float): Height of the line (the value of all ranked stocks).
-        step (float): Spacing of the axis ends (see `axis_bounds()`).
-        from_zero (bool): Whether the y-axis includes zero.
-
-    Returns:
-        str: A fenced Mermaid `xychart-beta` block.
-    """
+    groups = _lift_groups(report)
+    if not groups:
+        return {}
+    parameters = report.get('parameters') or {}
+    threshold = _percent(parameters.get('threshold'), 0)
+    horizon = parameters.get('horizon_days', NOT_AVAILABLE)
+    base_rate = report['step1_model']['validation']['base_rate']
     share = 100 / len(groups)
-    # The axis is fitted to the values as they are drawn (one decimal), so no bar touches its end
-    values, reference = [round(value, 1) for value in values], round(reference, 1)
-    lower, upper = axis_bounds(values + [reference], step, from_zero)
-    labels = ", ".join(f'"{group["group"]}"' for group in groups)
-    return "\n".join([
-        "```mermaid",
-        "---",
-        "config:",
-        "  themeVariables:",
-        "    xyChart:",
-        f'      plotColorPalette: "{", ".join(LIFT_CHART_COLORS)}"',
-        "---",
-        "xychart-beta",
-        f'    title "{title}"',
-        f'    x-axis "Score group (1 = top {share:.0f}% of the daily ranking, {len(groups)} = bottom {share:.0f}%)" [{labels}]',
-        f'    y-axis "{y_label}" {lower:g} --> {upper:g}',
-        f'    bar [{", ".join(f"{value:.1f}" for value in values)}]',
-        f'    line [{", ".join(f"{reference:.1f}" for _ in values)}]',
-        "```",
-    ])
+    labels = [str(g['group']) for g in groups]
+    x_label = f"Score group (1 = top {share:.0f}% of the daily ranking, {len(groups)} = bottom {share:.0f}%)"
+    return {
+        HIT_RATE_CHART: render_bar_chart(
+            f"Share of stocks that gained at least {threshold} within {horizon} trading days",
+            "Share of the group", x_label, labels, [100 * g['hit_rate'] for g in groups],
+            100 * base_rate, "All ranked stocks", include_zero=False),
+        RETURN_CHART: render_bar_chart(
+            f"Mean return over the next {horizon} trading days",
+            "Mean return", x_label, labels, [100 * g['mean_fwd'] for g in groups],
+            _mean_return(groups), "All ranked stocks", include_zero=True),
+    }
 
 
 def render_model_metrics(report: Dict[str, Any]) -> str:
     """
-    Renders the walk-forward validation of the Step 1 model: one chart of the hit rate
-    and one of the mean forward return per score group, with the AUC and the gate below. A report without the lift table (written
-    before `score_groups` existed) is rendered as a table of the overall metrics.
+    Renders the walk-forward validation of the Step 1 model: the two lift charts (as
+    images, see `render_lift_charts()`), the AUC and the gate.
+    A report without the lift table (written before `score_groups` existed) is rendered
+    as a table of the overall metrics.
 
     Args:
         report (Dict[str, Any]): The published batch report.
@@ -249,33 +230,25 @@ def render_model_metrics(report: Dict[str, Any]) -> str:
     gate_text = _gate_text(model.get('gate') or {})
     base_rate = validation.get('base_rate')
 
-    groups = [g for g in validation.get('score_groups') or []
-              if g.get('hit_rate') is not None and g.get('mean_fwd') is not None and g.get('n')]
-    if len(groups) >= 2 and base_rate is not None:
-        hit_rates = [100 * group['hit_rate'] for group in groups]
-        returns = [100 * group['mean_fwd'] for group in groups]
-        mean_return = sum(group['n'] * value for group, value in zip(groups, returns)) / sum(g['n'] for g in groups)
-        hit_chart = render_group_chart(
-            f"Stocks that gained at least {threshold} within {horizon} trading days, by score group",
-            "Share of the group (%)", groups, hit_rates, 100 * base_rate, HIT_RATE_AXIS_STEP, from_zero=False)
-        return_chart = render_group_chart(
-            f"Mean return over the next {horizon} trading days, by score group",
-            "Mean return (%)", groups, returns, mean_return, RETURN_AXIS_STEP, from_zero=True)
-        hit_axis_start = axis_bounds([round(value, 1) for value in hit_rates + [100 * base_rate]],
-                                     HIT_RATE_AXIS_STEP, from_zero=False)[0]
+    groups = _lift_groups(report)
+    if groups:
+        hit_rates = [100 * g['hit_rate'] for g in groups]
+        returns = [100 * g['mean_fwd'] for g in groups]
+        axis_start = bar_axis_ticks(hit_rates, 100 * base_rate, include_zero=False)[0]
         return "\n".join([
-            hit_chart,
+            f"![Share of stocks per score group that gained at least {threshold} within {horizon} trading days]"
+            f"({CHART_DIR}/{HIT_RATE_CHART})",
             "",
             f"The stocks of every test date are split into {len(groups)} groups of equal size by their model "
             f"score. In the top group, {hit_rates[0]:.1f}% of the stocks gained at least {threshold} within "
             f"{horizon} trading days. In the bottom group it was {hit_rates[-1]:.1f}%, and among all ranked "
-            f"stocks {100 * base_rate:.1f}% (the line). The axis starts at {hit_axis_start:g}%, not at zero, "
+            f"stocks {100 * base_rate:.1f}% (the dashed line). The axis starts at {axis_start:g}%, not at zero, "
             f"to make the differences between the groups visible.",
             "",
-            return_chart,
+            f"![Mean return per score group over the next {horizon} trading days]({CHART_DIR}/{RETURN_CHART})",
             "",
             f"The mean return over those {horizon} trading days was {returns[0]:.1f}% in the top group, "
-            f"{returns[-1]:.1f}% in the bottom group and {mean_return:.1f}% for all ranked stocks (the line).",
+            f"{returns[-1]:.1f}% in the bottom group and {_mean_return(groups):.1f}% for all ranked stocks.",
             "",
             f"Measured out of sample on {_test_period(validation)}. AUC of the ranking: {_auc_text(validation)}. "
             f"Model gate: {gate_text}. Recomputed in the run of {run_date}.",
@@ -301,7 +274,8 @@ def render_model_metrics(report: Dict[str, Any]) -> str:
 def update_readme(readme_path: str, report: Dict[str, Any], min_price_eur: float,
                   fundamentals_updated: Optional[date] = None) -> bool:
     """
-    Rewrites the generated blocks of the README from a batch report.
+    Rewrites the generated blocks of the README from a batch report and writes the lift
+    charts they show to CHART_DIR next to the README.
 
     A missing file, missing markers or a report with an unexpected structure do not stop
     the run: the README is a view of the report, and the report itself is already
@@ -322,12 +296,13 @@ def update_readme(readme_path: str, report: Dict[str, Any], min_price_eur: float
         updated = replace_block(text, BUY_CANDIDATES_BLOCK,
                                 render_buy_candidates(report, min_price_eur, fundamentals_updated))
         updated = replace_block(updated, MODEL_METRICS_BLOCK, render_model_metrics(report))
+        charts = render_lift_charts(report)
+        # Everything is rendered before the first write, so a failure leaves all files as they were
+        chart_dir = os.path.join(os.path.dirname(readme_path), *CHART_DIR.split('/'))
+        for name, svg in charts.items():
+            write_text_atomic(os.path.join(chart_dir, name), svg)
         if updated != text:
-            # Written to a temporary file first, so a failed write never truncates the README
-            temporary_path = f"{readme_path}.tmp"
-            with open(temporary_path, 'w', encoding='utf-8') as f:
-                f.write(updated)
-            os.replace(temporary_path, readme_path)
+            write_text_atomic(readme_path, updated)
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
         logger.warning(f"The generated sections of {readme_path} were not updated: {e}")
         return False

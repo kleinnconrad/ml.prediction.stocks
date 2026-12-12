@@ -57,44 +57,18 @@ A stock counts as a gain if its close 126 trading days later is at least 10% abo
 ## How Good Is the Model
 
 <!-- BEGIN GENERATED: model-metrics -->
-```mermaid
----
-config:
-  themeVariables:
-    xyChart:
-      plotColorPalette: "#4c78a8, #f58518"
----
-xychart-beta
-    title "Stocks that gained at least 10% within 126 trading days, by score group"
-    x-axis "Score group (1 = top 10% of the daily ranking, 10 = bottom 10%)" ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
-    y-axis "Share of the group (%)" 20 --> 45
-    bar [40.0, 37.4, 35.7, 34.4, 33.1, 31.7, 30.3, 28.6, 29.7, 24.7]
-    line [32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5, 32.5]
-```
+![Share of stocks per score group that gained at least 10% within 126 trading days](docs/charts/lift_hit_rate.svg)
 
-The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
+The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.6%, and among all ranked stocks 32.5% (the dashed line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
 
-```mermaid
----
-config:
-  themeVariables:
-    xyChart:
-      plotColorPalette: "#4c78a8, #f58518"
----
-xychart-beta
-    title "Mean return over the next 126 trading days, by score group"
-    x-axis "Score group (1 = top 10% of the daily ranking, 10 = bottom 10%)" ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
-    y-axis "Mean return (%)" 0 --> 12
-    bar [10.0, 6.6, 5.4, 4.0, 2.8, 2.4, 1.7, 0.9, 3.3, 1.6]
-    line [3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9]
-```
+![Mean return per score group over the next 126 trading days](docs/charts/lift_mean_return.svg)
 
-The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group and 3.9% for all ranked stocks (the line).
+The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group and 3.9% for all ranked stocks.
 
 Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.
 <!-- END GENERATED: model-metrics -->
 
-The nightly pipeline run rewrites the chart and the numbers as well. If the model had no skill, all bars would end at the line; an AUC of 0.5 says the same. The edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
+The nightly pipeline run redraws the charts and rewrites the numbers as well. If the model had no skill, all bars would end at the dashed line; an AUC of 0.5 says the same. The edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
 
 ## Running It
 
@@ -123,7 +97,7 @@ The badge at the top shows the date of the last refresh.
 | `config/` | Parameters (`settings.yaml`), their loader and the Step 2 line items. |
 | `dashboard/` | HTML, JS and CSS of the dashboard on GitHub Pages. |
 | `data/` | `raw/` (Xetra instrument list, fundamentals cache), `state/` (ticker lists passed between steps) and `processed/` (batch report, buy list, history, uplift report, variable reviews). |
-| `docs/` | The full documentation (`DOCUMENTATION.md`) and a SQL reference of the feature engineering. |
+| `docs/` | The full documentation (`DOCUMENTATION.md`), the charts shown below (`charts/`) and a SQL reference of the feature engineering. |
 | `logs/` | Log files of local runs (not committed). |
 | `outputs/` | Per-ticker payloads and diagnostics of a run (not committed). |
 | `scripts/` | Entry points of the GitHub Actions jobs and maintenance scripts. |

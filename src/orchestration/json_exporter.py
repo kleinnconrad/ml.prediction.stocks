@@ -63,7 +63,19 @@ def write_json_atomic(file_path: str, data: Any) -> None:
         file_path (str): Target file.
         data (Any): JSON-like structure.
     """
-    text = json.dumps(to_json_safe(data), indent=2, allow_nan=False)
+    write_text_atomic(file_path, json.dumps(to_json_safe(data), indent=2, allow_nan=False))
+
+
+def write_text_atomic(file_path: str, text: str) -> None:
+    """
+    Writes `text` to a temporary file and then replaces `file_path` atomically.
+
+    A failed write therefore never truncates an existing file.
+
+    Args:
+        file_path (str): Target file; its folder is created if it is missing.
+        text (str): Content of the file.
+    """
     directory = os.path.dirname(file_path) or '.'
     os.makedirs(directory, exist_ok=True)
     fd, tmp_path = tempfile.mkstemp(dir=directory, suffix='.tmp')
