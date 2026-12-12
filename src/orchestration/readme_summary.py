@@ -171,6 +171,18 @@ def _mean_return(groups: List[Dict[str, Any]]) -> float:
     return 100 * sum(g['n'] * g['mean_fwd'] for g in groups) / sum(g['n'] for g in groups)
 
 
+def _without_best_year(validation: Dict[str, Any]) -> str:
+    """
+    Returns the sentence on the top group's mean return without its best test year, or
+    an empty text if the validation does not report it.
+    """
+    without = validation.get('top_group_without_best_year') or {}
+    if any(without.get(key) is None for key in ('year', 'mean_fwd', 'all_mean_fwd')):
+        return ""
+    return (f" Without {without['year']}, the best year of the top group, its mean return was "
+            f"{100 * without['mean_fwd']:.1f}%, against {100 * without['all_mean_fwd']:.1f}% for all ranked stocks.")
+
+
 def render_lift_charts(report: Dict[str, Any]) -> Dict[str, str]:
     """
     Renders the two lift charts of a batch report as SVG documents.
@@ -248,7 +260,8 @@ def render_model_metrics(report: Dict[str, Any]) -> str:
             f"![Mean return per score group over the next {horizon} trading days]({CHART_DIR}/{RETURN_CHART})",
             "",
             f"The mean return over those {horizon} trading days was {returns[0]:.1f}% in the top group, "
-            f"{returns[-1]:.1f}% in the bottom group and {_mean_return(groups):.1f}% for all ranked stocks.",
+            f"{returns[-1]:.1f}% in the bottom group and {_mean_return(groups):.1f}% for all ranked stocks."
+            f"{_without_best_year(validation)}",
             "",
             f"Measured out of sample on {_test_period(validation)}. AUC of the ranking: {_auc_text(validation)}. "
             f"Model gate: {gate_text}. Recomputed in the run of {run_date}.",

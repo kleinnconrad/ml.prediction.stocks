@@ -112,8 +112,14 @@ def test_two_lift_charts_replace_the_table_when_the_report_has_score_groups() ->
     assert 'In the top group, 40.0% of the stocks gained at least 10% within 126 trading days.' in metrics
     assert 'In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the dashed line).' in metrics
     assert 'The axis starts at 20%, not at zero' in metrics
-    assert ('The mean return over those 126 trading days was 10.0% in the top group, -1.6% in the bottom group '
-            'and 3.8% for all ranked stocks.') in metrics
+    mean_return = ('The mean return over those 126 trading days was 10.0% in the top group, -1.6% in the bottom '
+                   'group and 3.8% for all ranked stocks.')
+    assert mean_return + "\n" in metrics   # no sentence on the best year without that value in the report
+    report = _report_with_groups()
+    report['step1_model']['validation']['top_group_without_best_year'] = {
+        'year': 2020, 'mean_fwd': 0.0573, 'all_mean_fwd': 0.0151}
+    assert (mean_return + ' Without 2020, the best year of the top group, its mean return was 5.7%, against 1.5% '
+            'for all ranked stocks.') in render_model_metrics(report)
     assert ('Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 '
             '(95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.') in metrics
     assert '| Metric | Value |' not in metrics

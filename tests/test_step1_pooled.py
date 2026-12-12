@@ -160,6 +160,20 @@ def test_score_groups_are_formed_within_each_date_and_pooled() -> None:
     assert S.score_group_table([], n_groups=3) == []
 
 
+def test_the_top_group_is_also_reported_without_its_best_year() -> None:
+    dates = pd.to_datetime(['2023-06-30', '2024-06-28', '2025-06-30'])
+    index = pd.MultiIndex.from_product([dates, list('ABCD')], names=['date', 'ticker'])
+    # Group 1 of every date holds A and B; its mean return is 0.5 in 2024 and 0.1 in the other years
+    scored = pd.DataFrame({'probability': [0.9, 0.8, 0.2, 0.1] * 3, 'y': [1.0, 0.0, 0.0, 0.0] * 3,
+                           'fwd': [0.2, 0.0, 0.0, -0.2, 0.9, 0.1, 0.1, -0.1, 0.1, 0.1, -0.1, -0.1]}, index=index)
+    without = S.top_group_without_best_year([scored], n_groups=2)
+    assert without['year'] == 2024
+    assert without['mean_fwd'] == pytest.approx(0.1)        # group 1 in 2023 and 2025
+    assert without['all_mean_fwd'] == pytest.approx(0.0)    # all rows of 2023 and 2025
+    assert S.top_group_without_best_year([scored.loc[dates[:1]]], n_groups=2) is None
+    assert S.top_group_without_best_year([], n_groups=2) is None
+
+
 def test_the_validation_reports_the_lift_table_of_a_planted_signal(step1_settings: Settings) -> None:
     panel = _long_panel(seed=3, signal=1.0)
     scoring_date = panel.index.get_level_values('date').max()
@@ -169,6 +183,9 @@ def test_the_validation_reports_the_lift_table_of_a_planted_signal(step1_setting
     assert sum(entry['n'] for entry in groups) == result.overall['n_test_rows']
     assert groups[0]['hit_rate'] > result.overall['base_rate'] > groups[-1]['hit_rate']
     assert groups[0]['lift'] > 1 > groups[-1]['lift']
+    without = result.overall['top_group_without_best_year']
+    assert without['year'] in {year['year'] for year in result.years if year['status'] == 'ok'}
+    assert without['mean_fwd'] < groups[0]['mean_fwd']
 
 
 def test_a_year_without_training_rows_is_skipped_and_recorded(step1_settings: Settings) -> None:

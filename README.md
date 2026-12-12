@@ -59,11 +59,11 @@ A stock counts as a gain if its close 126 trading days later is at least 10% abo
 <!-- BEGIN GENERATED: model-metrics -->
 ![Share of stocks per score group that gained at least 10% within 126 trading days](docs/charts/lift_hit_rate.svg)
 
-The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.6%, and among all ranked stocks 32.5% (the dashed line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
+The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the dashed line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
 
 ![Mean return per score group over the next 126 trading days](docs/charts/lift_mean_return.svg)
 
-The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group and 3.9% for all ranked stocks.
+The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group and 3.9% for all ranked stocks. Without 2020, the best year of the top group, its mean return was 5.7%, against 0.6% for all ranked stocks.
 
 Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-11.
 <!-- END GENERATED: model-metrics -->
