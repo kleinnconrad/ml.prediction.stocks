@@ -9,14 +9,14 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 [Dashboard](https://kleinnconrad.github.io/ml.prediction.stocks/) | [Full documentation](docs/DOCUMENTATION.md) | [Changelog](CHANGELOG.md)
 
 ## Table of Contents
-- [Current Buy Candidates](#current-buy-candidates)
-- [How It Works](#how-it-works)
-- [How Good Is the Model](#how-good-is-the-model)
-- [Running It](#running-it)
-- [Repository Layout](#repository-layout)
-- [Further Reading](#further-reading)
+- [Current buy candidates](#current-buy-candidates)
+- [How it works](#how-it-works)
+- [How good is the model?](#how-good-is-the-model?)
+- [Running it](#running-it)
+- [Repository layout](#repository-layout)
+- [Further reading](#further-reading)
 
-## Current Buy Candidates
+## Current buy candidates
 
 <!-- BEGIN GENERATED: buy-candidates -->
 13 stocks out of 359 ranked passed both steps in the run of 2026-12-11 on the closing prices of 2026-12-10.
@@ -54,7 +54,7 @@ The nightly pipeline run rewrites this table. The rank is the stock's position i
 
 A stock counts as a gain if its close 126 trading days later is at least 10% above the close of the scoring day. All parameters are in `config/settings.yaml`.
 
-## How good is the model
+## How good is the model?
 
 <!-- BEGIN GENERATED: model-metrics -->
 ![Share of stocks per score group that gained at least 10% within 126 trading days](docs/charts/lift_hit_rate.svg)
@@ -104,7 +104,7 @@ The badge at the top shows the date of the last refresh.
 | `src/` | Core logic: `ingestion/`, `processing/`, `modeling/` and `orchestration/`. See [src/README.md](src/README.md). |
 | `tests/` | Offline unit tests (pytest) on synthetic data. |
 
-## Further Reading
+## Further reading
 
 The details are in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md):
 
