@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.3.0](https://github.com/kleinnconrad/ml.prediction.stocks/compare/v3.2.0...v3.3.0) (2026-12-12)
+
+
+### Features
+
+* chart the hit rate and the mean return per score group in the README ([eb1ecc9](https://github.com/kleinnconrad/ml.prediction.stocks/commit/eb1ecc976ade256217f14b90660ff82ce80ab863))
+* draw the lift charts of the README as SVG bar charts ([820322c](https://github.com/kleinnconrad/ml.prediction.stocks/commit/820322cbb4b0b0f12d48265149dcf8d3857ca641))
+* report the lift per score group and chart it in the README ([9870423](https://github.com/kleinnconrad/ml.prediction.stocks/commit/987042353dad07f008cbdfb36f88dd2d747c06ac))
+* state the top group's mean return without its best year in the README ([13de31a](https://github.com/kleinnconrad/ml.prediction.stocks/commit/13de31a6e52351dc1444f09413a11f8ca96c9389))
+
+
+### Documentation
+
+* shorten the root README and move the details to docs/DOCUMENTATION.md ([91b25f3](https://github.com/kleinnconrad/ml.prediction.stocks/commit/91b25f37e77e7dc8700a58988ea5a15a6766b99e))
+
 ## [3.2.0](https://github.com/kleinnconrad/ml.prediction.stocks/compare/v3.1.0...v3.2.0) (2026-11-05)
 
 
