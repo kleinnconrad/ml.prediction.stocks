@@ -1,7 +1,7 @@
 """
 Consolidation of per-ticker prediction payloads into the batch report, the buy-signal
-list and the dated history archive. Used by scripts/04_consolidate.py (GitHub Actions)
-and by the local batch runner.
+list and the dated history archive. Used by scripts/04_consolidate.py (GitHub Actions),
+which also has the generated sections of the README updated, and by the local batch runner.
 """
 import glob
 import json
@@ -14,7 +14,9 @@ from typing import Any, Dict, Iterable, List, Optional
 import pandas as pd
 
 from ..ingestion.company_profile import FALLBACK_DESCRIPTIONS
+from ..ingestion.funds_api import cache_last_updated
 from .json_exporter import write_json_atomic
+from .readme_summary import update_readme
 
 logger = logging.getLogger(__name__)
 
@@ -223,11 +225,14 @@ def update_profile_cache(predictions: List[Dict[str, Any]], cache_path: str) -> 
 
 def publish_report(predictions: List[Dict[str, Any]], settings: Dict[str, Any], out_dir: str,
                    now: Optional[datetime] = None,
-                   step1_model_summary: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                   step1_model_summary: Optional[Dict[str, Any]] = None,
+                   readme_path: Optional[str] = None) -> Dict[str, Any]:
     """
     Writes full_batch_report.json and final_buy_signals.csv to `out_dir`, archives the
     report under `out_dir`/history, prunes reports older than `history_retention_days`
-    and adds the company profiles to `out_dir`/company_profiles_cache.json.
+    and adds the company profiles to `out_dir`/company_profiles_cache.json. With
+    `readme_path`, the buy candidates and the model metrics in that README are rewritten
+    from the report.
 
     Args:
         predictions (List[Dict[str, Any]]): Consolidated payloads.
@@ -236,6 +241,8 @@ def publish_report(predictions: List[Dict[str, Any]], settings: Dict[str, Any], 
         now (Optional[datetime]): Execution time (UTC); defaults to the current time.
         step1_model_summary (Optional[Dict[str, Any]]): Step 1 model summary, published as
             the report key `step1_model` (omitted if None).
+        readme_path (Optional[str]): README.md whose generated sections are updated
+            (not updated if None).
 
     Returns:
         Dict[str, Any]: The published report.
@@ -248,5 +255,7 @@ def publish_report(predictions: List[Dict[str, Any]], settings: Dict[str, Any], 
     archive_report(report, history_dir, now.date())
     prune_history(history_dir, now.date(), int(settings['history_retention_days']))
     update_profile_cache(predictions, os.path.join(out_dir, PROFILE_CACHE_NAME))
+    if readme_path is not None:
+        update_readme(readme_path, report, float(settings['min_price_eur']), cache_last_updated())
     logger.info(f"Published report with {len(predictions)} predictions and {len(buys)} buy candidates to {out_dir}.")
     return report
