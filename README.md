@@ -11,7 +11,7 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 ## Table of Contents
 - [Current buy candidates](#current-buy-candidates)
 - [How it works](#how-it-works)
-- [How good is the model?](#how-good-is-the-model?)
+- [How good is the model?](#how-good-is-the-model)
 - [Running it](#running-it)
 - [Repository layout](#repository-layout)
 - [Further reading](#further-reading)
