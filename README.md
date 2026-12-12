@@ -1,4 +1,4 @@
-# Xetra Two-Step Stock Prediction
+# Xetra two-step stock prediction
 [![1. T7 Download (Initialization)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/01_t7_download.yml/badge.svg?branch=main)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/01_t7_download.yml)
 [![2. Execute Pipeline (Step 1 & 2)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/02_run_pipeline.yml/badge.svg?branch=main)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/02_run_pipeline.yml)
 [![CI](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/ci.yml)
@@ -42,7 +42,7 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 
 The nightly pipeline run rewrites this table. The rank is the stock's position in the Step 1 ranking of that day. The list is the output of a statistical model and not investment advice.
 
-## How It Works
+## How it works
 
 | Stage | What happens | Runs |
 |---|---|---|
@@ -54,7 +54,7 @@ The nightly pipeline run rewrites this table. The rank is the stock's position i
 
 A stock counts as a gain if its close 126 trading days later is at least 10% above the close of the scoring day. All parameters are in `config/settings.yaml`.
 
-## How Good Is the Model
+## How good is the model
 
 <!-- BEGIN GENERATED: model-metrics -->
 ![Share of stocks per score group that gained at least 10% within 126 trading days](docs/charts/lift_hit_rate.svg)
@@ -70,7 +70,7 @@ Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0
 
 The nightly pipeline run redraws the charts and rewrites the numbers as well. If the model had no skill, all bars would end at the dashed line; an AUC of 0.5 says the same. The edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
 
-## Running It
+## Running it
 
 ```bash
 uv sync
@@ -87,7 +87,7 @@ uv run python scripts/update_fundamentals.py
 
 The badge at the top shows the date of the last refresh.
 
-## Repository Layout
+## Repository layout
 
 | Folder | Content |
 |---|---|
