@@ -93,7 +93,6 @@ The badge at the top shows the date of the last refresh.
 | Folder | Content |
 |---|---|
 | `.claude/` | Settings and tooling for Claude Code sessions. |
-| `.devcontainer/` | Devcontainer configuration (Python 3.12, uv). |
 | `.github/` | GitHub Actions workflows and the Dependabot configuration. |
 | `config/` | Parameters (`settings.yaml`), their loader and the Step 2 line items. |
 | `dashboard/` | HTML, JS and CSS of the dashboard on GitHub Pages. |

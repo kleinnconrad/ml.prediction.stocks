@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Lowest supported version (requires-python, devcontainer) and the newest one
+        # Lowest supported version (requires-python) and the newest one
         python-version: ["3.12", "3.14"]
     steps:
       - name: Checkout Repository

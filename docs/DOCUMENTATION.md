@@ -714,7 +714,6 @@ These steps run after the release and the disclaimer steps, so a failure in them
 
 Here is the directory layout of the repository and what you can find in each folder:
 
-- **`.devcontainer/`**: Devcontainer configuration (Python 3.12, uv) for reproducible development environments in VS Code or GitHub Codespaces.
 - **`.github/`**: GitHub Actions workflows (T7 download, pipeline, dashboard deployment, quarterly variable review `05_review_variables.yml`, CI checks, Release Please) and the Dependabot configuration.
 - **`config/`**: Parameters (`settings.yaml`), the settings loader (`settings.py`) and the Step 2 line items (`universe.py`).
 - **`dashboard/`**: HTML/JS/CSS of the dashboard deployed to GitHub Pages.
