@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.1](https://github.com/kleinnconrad/ml.prediction.stocks/compare/v3.3.0...v3.3.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **step2:** use Operating Revenue when Total Revenue is missing ([f3971f4](https://github.com/kleinnconrad/ml.prediction.stocks/commit/f3971f43d925eacf846af4b38e48e958983ee89c))
+
 ## [3.3.0](https://github.com/kleinnconrad/ml.prediction.stocks/compare/v3.2.0...v3.3.0) (2026-12-12)
 
 
