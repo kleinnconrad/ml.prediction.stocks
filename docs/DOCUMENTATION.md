@@ -94,11 +94,13 @@ gantt
 ### Step 2: The Fundamental Ruleset Engine
 Because historical fundamental data from Yahoo Finance is sparse, Step 2 does not use machine learning. It compares the company's **latest financial statement** with the statement for the **same period one year earlier** (365 ± 45 days, `step2_yoy_tolerance_days`), which removes seasonality and works for quarterly and half-yearly reporters alike. If no such statement exists, it falls back to the previous statement; `Comparison Basis` in the diagnostics records which was used.
 
+**Revenue:** Rules 1 and 7 read Total Revenue. Yahoo Finance does not report it for every company, so Step 2 uses Operating Revenue when Total Revenue is not in both statements; in the statements that carry both, the two are equal in 99.8% of cases. Both statements always use the same line item. `Revenue Source` in the diagnostics records which was used (`null` if neither is in both statements).
+
 **Scoring:** A rule whose inputs the company does not report (e.g. current assets and operating cash flow for banks and insurers) is *not applicable* and skipped. A company is evaluable if at least **5 rules** are applicable (`min_step2_applicable_rules`). It passes if it meets **7 out of 10** (`min_step2_score`), pro-rated to the applicable rules and rounded up: 7 of 10, 6 of 8, 4 of 5.
 
 | # | Rule Name | Formula / Logic | Financial Rationale |
 |---|---|---|---|
-| 1 | **Revenue Growth** | `Total Revenue (Latest) > Total Revenue (Comparison)` | Ensures the company is actually growing its top-line sales. |
+| 1 | **Revenue Growth** | `Revenue (Latest) > Revenue (Comparison)` | Ensures the company is actually growing its top-line sales. |
 | 2 | **Profitability** | `Net Income (Latest) > 0` | The company must be currently profitable. |
 | 3 | **Earnings Momentum** | `Net Income (Latest) > Net Income (Comparison)` | Bottom-line profits must be expanding. |
 | 4 | **Cash Flow Health** | `Operating Cash Flow (Latest) > 0` | The core business operations must be generating positive cash. |

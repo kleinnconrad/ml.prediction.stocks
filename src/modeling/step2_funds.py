@@ -20,9 +20,13 @@ RULE_LABELS = {
 }
 
 METRIC_COLUMNS = [
-    'Total Revenue', 'Net Income', 'Operating Cash Flow', 'Free Cash Flow', 'Operating Income',
-    'Current Assets', 'Current Liabilities', 'Total Debt', 'Stockholders Equity'
+    'Total Revenue', 'Operating Revenue', 'Net Income', 'Operating Cash Flow', 'Free Cash Flow',
+    'Operating Income', 'Current Assets', 'Current Liabilities', 'Total Debt', 'Stockholders Equity'
 ]
+
+# Revenue line items in order of preference. Yahoo Finance does not report Total Revenue
+# for every company; Operating Revenue equals it in almost all statements that carry both.
+REVENUE_COLUMNS = ('Total Revenue', 'Operating Revenue')
 
 
 def _value(row: pd.Series, key: str) -> Optional[float]:
@@ -30,6 +34,28 @@ def _value(row: pd.Series, key: str) -> Optional[float]:
     if key not in row.index or pd.isna(row[key]):
         return None
     return float(row[key])
+
+
+def _revenue_pair(latest: pd.Series, compare: pd.Series) -> Tuple[Optional[float], Optional[float], Optional[str]]:
+    """
+    Returns the revenue of both statements from the first revenue line item both report.
+
+    Both values come from the same line item, so the comparison is not distorted by a
+    switch between Total Revenue and Operating Revenue.
+
+    Args:
+        latest (pd.Series): The latest statement.
+        compare (pd.Series): The comparison statement.
+
+    Returns:
+        Tuple[Optional[float], Optional[float], Optional[str]]: Latest revenue, comparison
+        revenue and the line item used; (None, None, None) if no line item is in both.
+    """
+    for key in REVENUE_COLUMNS:
+        rev_l, rev_c = _value(latest, key), _value(compare, key)
+        if rev_l is not None and rev_c is not None:
+            return rev_l, rev_c, key
+    return None, None, None
 
 
 def select_comparison_statement(funds_df: pd.DataFrame, tolerance_days: int) -> Tuple[pd.Series, str]:
@@ -104,7 +130,7 @@ def execute_step2(funds_df: pd.DataFrame) -> Tuple[Dict[str, Any], str]:
     period_days = reporting_period_days(funds_df)
     roe_threshold = min_annual_roe * period_days / 365
 
-    rev_l, rev_c = _value(latest, 'Total Revenue'), _value(compare, 'Total Revenue')
+    rev_l, rev_c, revenue_source = _revenue_pair(latest, compare)
     ni_l, ni_c = _value(latest, 'Net Income'), _value(compare, 'Net Income')
     ocf_l = _value(latest, 'Operating Cash Flow')
     fcf_l = _value(latest, 'Free Cash Flow')
@@ -161,6 +187,7 @@ def execute_step2(funds_df: pd.DataFrame) -> Tuple[Dict[str, Any], str]:
         "Required Score": int(required_score),
         "Evaluable": bool(evaluable),
         "Comparison Basis": comparison_basis,
+        "Revenue Source": revenue_source,
         "ROE Threshold": round(roe_threshold, 4),
         "Q_latest_date": str(latest.name.date()),
         "Q_prev_date": str(compare.name.date()),

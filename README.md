@@ -2,7 +2,7 @@
 [![1. T7 Download (Initialization)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/01_t7_download.yml/badge.svg?branch=main)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/01_t7_download.yml)
 [![2. Execute Pipeline (Step 1 & 2)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/02_run_pipeline.yml/badge.svg?branch=main)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/02_run_pipeline.yml)
 [![CI](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kleinnconrad/ml.prediction.stocks/actions/workflows/ci.yml)
-![Fundamentals Last Updated](https://img.shields.io/badge/Fundamentals_Last_Updated-2026--11--24-blue)
+![Fundamentals Last Updated](https://img.shields.io/badge/Fundamentals_Last_Updated-2026--12--18-blue)
 
 Every night this project ranks about 400 German stocks listed on Xetra by how likely each one is to gain at least 10% over the next six months. The top 10% of that ranking are then checked against their latest financial statements. A stock that passes both steps is a buy candidate (`UP_FINAL_BUY`).
 

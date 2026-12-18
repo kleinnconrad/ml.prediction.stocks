@@ -57,6 +57,43 @@ def test_seasonal_drop_versus_previous_quarter_is_not_penalized():
     assert metrics['feature_diagnostics']['Rule 1 (Revenue Growth)'] is True
 
 
+def test_operating_revenue_replaces_missing_total_revenue():
+    funds = _quarterly(n=5).rename(columns={'Total Revenue': 'Operating Revenue'})
+    metrics, pred = execute_step2(funds)
+    diag = metrics['feature_diagnostics']
+    assert diag['Revenue Source'] == 'Operating Revenue'
+    assert diag['Rule 1 (Revenue Growth)'] is True
+    assert diag['Rule 7 (Margin Improvement)'] is True
+    assert diag['Applicable Rules'] == 10 and pred == 'UP'
+
+
+def test_total_revenue_is_preferred_and_both_statements_use_the_same_line_item():
+    funds = _quarterly(n=5)
+    funds['Operating Revenue'] = 1.0  # would fail Rule 1 if used
+    metrics, _ = execute_step2(funds)
+    assert metrics['feature_diagnostics']['Revenue Source'] == 'Total Revenue'
+    assert metrics['feature_diagnostics']['Rule 1 (Revenue Growth)'] is True
+
+    # Latest statement lacks Total Revenue: both statements fall back to Operating Revenue
+    funds = _quarterly(n=5)
+    funds['Operating Revenue'] = funds['Total Revenue'] * 0.5
+    funds.iloc[-1, funds.columns.get_loc('Total Revenue')] = None
+    metrics, _ = execute_step2(funds)
+    diag = metrics['feature_diagnostics']
+    assert diag['Revenue Source'] == 'Operating Revenue'
+    assert diag['Rule 1 (Revenue Growth)'] is True
+
+
+def test_revenue_rules_are_not_applicable_without_any_revenue_line_item():
+    funds = _quarterly(n=5).drop(columns=['Total Revenue'])
+    metrics, _ = execute_step2(funds)
+    diag = metrics['feature_diagnostics']
+    assert diag['Revenue Source'] is None
+    assert diag['Rule 1 (Revenue Growth)'] is None
+    assert diag['Rule 7 (Margin Improvement)'] is None
+    assert diag['Applicable Rules'] == 8
+
+
 def test_bank_without_working_capital_or_cash_flow_items_is_scored_on_applicable_rules():
     bank_row = {k: v for k, v in HEALTHY.items()
                 if k not in ('Operating Cash Flow', 'Free Cash Flow', 'Operating Income',
