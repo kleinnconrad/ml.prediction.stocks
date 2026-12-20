@@ -1,6 +1,6 @@
 # Predictive analytics and ML (scikit-learn, PyTorch, XGBoost, ...): model file summaries, metric lines in run summaries
 # Defaults of the ml profile, merged over the core defaults and under the project's .claude/tkit.toml.
-# Use it together with the data profile: token-toolkit install . --profile data --profile ml
+# Use it together with the data profile: install.py install . --profile data --profile ml
 
 [project]
 # Model files and arrays: never read raw (binary or huge), and pickles are never loaded to look at them.
