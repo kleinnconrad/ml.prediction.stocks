@@ -14,6 +14,7 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 - [How good is the model?](#how-good-is-the-model)
 - [Running it](#running-it)
 - [Repository layout](#repository-layout)
+- [Claude skills](#claude-skills)
 - [Further reading](#further-reading)
 
 ## Current buy candidates
@@ -105,6 +106,22 @@ The badge at the top shows the date of the last refresh.
 | `scripts/` | Entry points of the GitHub Actions jobs and maintenance scripts. |
 | `src/` | Core logic: `ingestion/`, `processing/`, `modeling/` and `orchestration/`. See [src/README.md](src/README.md). |
 | `tests/` | Offline unit tests (pytest) on synthetic data. |
+
+## Claude skills
+
+The validation method of this project is also available as an agent skill for Claude, with this project as a case study. It is part of the plugin `kleinnconrad-statistical-modeling` in the repository [utilities.skills](https://github.com/kleinnconrad/utilities.skills):
+
+- [`building-logistic-regression-models`](https://github.com/kleinnconrad/utilities.skills/tree/main/plugins/kleinnconrad-statistical-modeling/skills/building-logistic-regression-models): data and leakage audit, validation on later periods, uplift chart, calibration, cutoff and report
+
+The plugin can be installed in two ways. Use only one of them, because both editions have the same name:
+
+- **Claude plugin directory:** open [kleinnconrad-statistical-modeling](https://claude.ai/customize/plugins/id/6b5ce2f2-50b6-41e7-9982-7ba6ff302286%40anthropic-plugin-directory?via=directory), sign in with a Claude account and select **Add**. This text edition contains no scripts.
+- **`marketplace.json` of the repository:** full edition with the Python scripts. Enter in a Claude Code session:
+
+```
+/plugin marketplace add kleinnconrad/utilities.skills
+/plugin install kleinnconrad-statistical-modeling@kleinnconrad
+```
 
 ## Further reading
 
