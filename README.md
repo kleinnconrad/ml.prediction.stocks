@@ -19,26 +19,26 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 ## Current buy candidates
 
 <!-- BEGIN GENERATED: buy-candidates -->
-16 stocks out of 359 ranked passed both steps in the run of 2026-12-19 on the closing prices of 2026-12-18.
+16 stocks out of 359 ranked passed both steps in the run of 2026-12-20 on the closing prices of 2026-12-18.
 
 | Step 1 rank | Company | Ticker | Close (EUR) | Step 2 rules met |
 |---:|---|---|---:|---|
-| 3 | INFINEON TECH.AG NA O.N. | IFX.DE | 47.96 | 8 of 10 |
-| 4 | JENOPTIK AG NA O.N. | JEN.DE | 37.26 | 9 of 10 |
-| 5 | AIXTRON SE NA O.N. | AIXA.DE | 30.49 | 6 of 6 |
-| 6 | SMA SOLAR TECHNOL.AG | S92.DE | 53.00 | 9 of 9 |
-| 10 | DRAEGERWERK VZO O.N. | DRW3.DE | 123.80 | 9 of 10 |
-| 12 | NAGARRO SE NA O.N. | NA9.DE | 78.65 | 7 of 10 |
-| 13 | BASLER AG O.N. | BSL.DE | 24.45 | 9 of 10 |
-| 15 | GFT TECHNOLOGIES SE | GFT.DE | 26.50 | 8 of 9 |
-| 16 | REDCARE PHARMACY INH. | RDC.DE | 62.60 | 9 of 10 |
-| 17 | NORDEX SE O.N. | NDX1.DE | 39.08 | 9 of 10 |
-| 22 | SIEMENS ENERGY AG NA O.N. | ENR.DE | 130.80 | 9 of 10 |
-| 24 | HENSOLDT AG INH O.N. | HAG.DE | 89.64 | 9 of 10 |
-| 31 | SCHOTT PHARMA INH O.N. | 1SXP.DE | 20.95 | 7 of 9 |
-| 34 | SAP SE O.N. | SAP.DE | 183.34 | 7 of 10 |
-| 35 | IONOS GROUP SE NA O.N. | IOS.DE | 37.56 | 7 of 10 |
-| 36 | PVA TEPLA AG O.N. | TPE.DE | 27.06 | 8 of 9 |
+| 2 | INFINEON TECH.AG NA O.N. | IFX.DE | 50.00 | 8 of 10 |
+| 3 | JENOPTIK AG NA O.N. | JEN.DE | 37.44 | 9 of 10 |
+| 4 | SMA SOLAR TECHNOL.AG | S92.DE | 55.20 | 9 of 9 |
+| 5 | AIXTRON SE NA O.N. | AIXA.DE | 31.93 | 6 of 6 |
+| 10 | DRAEGERWERK VZO O.N. | DRW3.DE | 124.00 | 9 of 10 |
+| 13 | NAGARRO SE NA O.N. | NA9.DE | 78.30 | 7 of 10 |
+| 14 | GFT TECHNOLOGIES SE | GFT.DE | 27.00 | 8 of 9 |
+| 15 | NORDEX SE O.N. | NDX1.DE | 39.22 | 9 of 10 |
+| 18 | BASLER AG O.N. | BSL.DE | 24.05 | 9 of 10 |
+| 22 | SIEMENS ENERGY AG NA O.N. | ENR.DE | 131.04 | 9 of 10 |
+| 23 | REDCARE PHARMACY INH. | RDC.DE | 62.15 | 9 of 10 |
+| 26 | HENSOLDT AG INH O.N. | HAG.DE | 90.16 | 9 of 10 |
+| 27 | SCHOTT PHARMA INH O.N. | 1SXP.DE | 21.30 | 7 of 9 |
+| 33 | IONOS GROUP SE NA O.N. | IOS.DE | 37.74 | 7 of 10 |
+| 34 | PVA TEPLA AG O.N. | TPE.DE | 26.68 | 8 of 9 |
+| 35 | SAP SE O.N. | SAP.DE | 187.20 | 7 of 10 |
 
 1 more at or below EUR 10 is left out, as on the dashboard. Step 2 read the financial statements cached on 2026-12-18.
 <!-- END GENERATED: buy-candidates -->
@@ -62,13 +62,13 @@ A stock counts as a gain if its close 126 trading days later is at least 10% abo
 <!-- BEGIN GENERATED: model-metrics -->
 ![Share of stocks per score group that gained at least 10% within 126 trading days](docs/charts/lift_hit_rate.svg)
 
-The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.1% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.6%, and among all ranked stocks 32.5% (the dashed line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
+The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 40.0% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.7%, and among all ranked stocks 32.5% (the dashed line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
 
 ![Mean return per score group over the next 126 trading days](docs/charts/lift_mean_return.svg)
 
 The mean return over those 126 trading days was 10.0% in the top group, 1.6% in the bottom group and 3.9% for all ranked stocks. Without 2020, the best year of the top group, its mean return was 5.7%, against 0.6% for all ranked stocks.
 
-Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-19.
+Measured out of sample on 89 month-ends from 2019 to 2026. AUC of the ranking: 0.562 (95% interval 0.545 to 0.576). Model gate: passed. Recomputed in the run of 2026-12-20.
 <!-- END GENERATED: model-metrics -->
 
 The nightly pipeline run redraws the charts and rewrites the numbers as well. If the model had no skill, all bars would end at the dashed line; an AUC of 0.5 says the same. The edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
