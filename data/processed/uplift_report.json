@@ -3,8 +3,8 @@
     "metrics": {
       "baseline": 0.031149844102719596,
       "UP_FINAL_BUY": 0.03613966215715828,
-      "UP": 0.13407589740400447,
-      "NOT_UP": 0.02014812619291179
+      "UP": 0.12810676947385652,
+      "NOT_UP": 0.020771766424419785
     },
     "counts": {
       "baseline": 232,
@@ -14,27 +14,27 @@
     },
     "min_price_eur": 10.0,
     "excluded_below_min_price": 184,
-    "date": "2026-11-21T08:02:00.279675Z",
-    "report_date": "2026-11-21",
+    "date": "2026-11-22T07:49:46.905406Z",
+    "report_date": "2026-11-22",
     "is_dummy": false
   },
   "3m": {
     "metrics": {
-      "baseline": -0.03264304894020492,
-      "UP_FINAL_BUY": 0.0008611718348130015,
-      "UP": -0.06994655341387628,
-      "NOT_UP": -0.026679238565636938
+      "baseline": -0.02735467905842547,
+      "UP_FINAL_BUY": 0.027355710523784854,
+      "UP": -0.08148444038526484,
+      "NOT_UP": -0.02210618248663341
     },
     "counts": {
       "baseline": 215,
-      "UP_FINAL_BUY": 10,
-      "UP": 36,
-      "NOT_UP": 169
+      "UP_FINAL_BUY": 12,
+      "UP": 29,
+      "NOT_UP": 174
     },
     "min_price_eur": 10.0,
     "excluded_below_min_price": 157,
-    "date": "2026-09-22T11:37:55.722476Z",
-    "report_date": "2026-09-22",
+    "date": "2026-09-23T10:25:49.389779Z",
+    "report_date": "2026-09-23",
     "is_dummy": false
   }
 }
