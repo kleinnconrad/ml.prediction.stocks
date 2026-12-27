@@ -253,7 +253,7 @@ def run_step1_pooled(universe: Sequence[Dict[str, str]], settings: Optional[Dict
         company_name = companies.get(ticker, DEFAULT_COMPANY_NAME)
         payload = build_step1_payload(
             ticker, company_name, ticker_step1_model(result, ticker), latest_price, settings,
-            profile=fetch_company_profile(ticker, company_name, str(settings['gemini_model'])),
+            profile=fetch_company_profile(ticker, company_name, str(settings['company_profile_model'])),
             snapshot=fetch_market_snapshot(ticker, latest_price),
         )
         try:

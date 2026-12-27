@@ -598,7 +598,7 @@ The `src/main.py` entry point acts as your local CLI.
   uv run python src/main.py
   ```
 
-API keys are read from a `.env` file in the repository root. Only `GEMINI_API_KEY` is used (company descriptions); without it, the descriptions come from `data/processed/company_profiles_cache.json` or a placeholder text.
+API keys are read from a `.env` file in the repository root. Only `ANTHROPIC_API_KEY` is used (company descriptions); without it, the descriptions come from `data/processed/company_profiles_cache.json` or a placeholder text.
 
 ### 2. Fundamental Data Caching (Important for Cloud)
 Yahoo Finance blocks requests from GitHub Actions datacenters, so company fundamentals are fetched locally and committed as a cache.
@@ -642,7 +642,7 @@ All user-defined parameters are defined in `config/settings.yaml` and loaded thr
 | Quarterly variable review: switch rule | `review_auc_hurdle`, `review_family_alpha`, `review_min_winning_years`, `review_fresh_check_min_dates` |
 | Step 2 ruleset | `min_step2_score`, `min_step2_applicable_rules`, `step2_yoy_tolerance_days`, `min_current_ratio`, `min_annual_roe`, `fundamentals_max_age_days` |
 | Reporting | `history_retention_days`, `uplift_match_tolerance_days`, `min_price_eur` |
-| Company profiles | `gemini_model` |
+| Company profiles | `company_profile_model` |
 | Data source | `xetra_t7_url` |
 
 The line items of the Step 2 financial statements (`FUNDAMENTAL_UNIVERSE`) are defined in `config/universe.py`. The variable review also reuses `step1_l2_c`, `step1_solver_tol`, `step1_max_iter`, `step1_min_stocks_per_date`, `step1_up_share` and the `step1_bootstrap_*` keys, and copies all parameters it used into its report.
@@ -732,7 +732,7 @@ Here is the directory layout of the repository and what you can find in each fol
 - **`scripts/`**: Entry point scripts for the GitHub Actions runners (`01_run_t7.py`, `02_run_step1.py`, `03_run_step2.py`, `04_consolidate.py`, `05_review_variables.py` for the quarterly variable review) and maintenance scripts (`update_fundamentals.py`, `generate_dummy_uplift_data.py`).
 - **`src/`**: The core application logic:
   - `main.py`: Local CLI entry point.
-  - `src/ingestion/`: API connectors (Yahoo Finance batch prices with the market index and the CSV price cache, fundamentals, Xetra T7, Gemini).
+  - `src/ingestion/`: API connectors (Yahoo Finance batch prices with the market index and the CSV price cache, fundamentals, Xetra T7, Claude API).
   - `src/processing/`: Ticker qualification, the feature registry (the Step 1 features and the candidate pool of the variable review), eligibility and within-date ranks, and the uplift evaluation.
   - `src/modeling/`: The Step 1 pooled cross-sectional model with its walk-forward validation and gate, the quarterly variable review (`variable_review.py`: selection procedures, paired comparison, switch rule, report and settings update), and the Step 2 (Company Fundamentals) ruleset.
   - `src/orchestration/`: Step 1 and Step 2 runners, report consolidation, the generated sections of the root `README.md` with their SVG charts, JSON export and the local batch runner.
@@ -750,7 +750,7 @@ The engine generates the following outputs:
 5. **`data/processed/final_buy_signals.csv`**: The tickers that passed both Step 1 and Step 2 (`UP_FINAL_BUY`).
 6. **`data/processed/history/YYYY-MM/report_YYYY-MM-DD.json`**: Daily archive of the batch report. Reports older than 200 days (`history_retention_days`, based on the date in the file name) are removed automatically.
 7. **`data/processed/uplift_report.json`**: Backtest of earlier predictions. For the archived reports closest to 1, 3 and 6 months ago (within 15 days), it measures the return of every stock from the first close on or after the report date to the latest close and averages it per cohort (`UP_FINAL_BUY`, `UP`, `NOT_UP`) and over all stocks (`baseline`). Stocks priced at or below `min_price_eur` (€10) at the time of the prediction are excluded from all cohorts, as on the dashboard; `excluded_below_min_price` holds their number. Empty cohorts are `null`; `counts` holds the cohort sizes. This feeds the uplift charts on the dashboard. Until the archive covers 6 months of 3.0.0 reports, the windows include reports of the earlier per-stock models.
-8. **`data/processed/company_profiles_cache.json`**: Cached company descriptions generated with the Gemini API, committed by the pipeline so that only new tickers are requested.
+8. **`data/processed/company_profiles_cache.json`**: Cached company descriptions generated with the Claude API, committed by the pipeline so that only new tickers are requested.
 9. **`README.md`** (repository root): The sections between the `BEGIN GENERATED` and `END GENERATED` comments are rewritten by the consolidation of the cloud pipeline (`scripts/04_consolidate.py`, `src/orchestration/readme_summary.py`) from the batch report: the table of the `UP_FINAL_BUY` stocks priced above `min_price_eur` (€10, as on the dashboard) with their Step 1 rank, close and Step 2 score, the date of the last fundamentals refresh from `data/raw/fundamentals/_manifest.json`, and the walk-forward validation of `step1_model.validation`: two bar charts of `score_groups` (the hit rate and the mean forward return per score group, each with the value of all ranked stocks as a dashed line), the AUC with its interval and the result of the model gate. The charts are SVG files that the same step writes to `docs/charts/` (`lift_hit_rate.svg`, `lift_mean_return.svg`) and the pipeline commits. The y-axis of the hit-rate chart starts at the tick below the smallest bar instead of zero, which the text below the chart states; the axis of the return chart includes zero. A report without `score_groups` is shown as a table of the overall metrics. The pipeline commits the file with the results. A local run (`src/main.py`) does not change it. Text outside the markers is not touched; if the markers are missing, the run logs a warning and continues.
 10. **`data/processed/variable_reviews/review_YYYY-MM-DD.json`** and **`.md`**: The reports of the quarterly variable review (decision and reasons, champion, paired comparison, AUC per year, selected lists, candidate pool, runtime, peak memory and parameters; see [Outputs and Adoption](#outputs-and-adoption)).
 

@@ -81,12 +81,12 @@ Below is a breakdown of every folder and the responsibilities of each script.
 ---
 
 ## 1. `ingestion/`
-Responsible for extracting data from external APIs (Yahoo Finance, Xetra, Gemini).
+Responsible for extracting data from external APIs (Yahoo Finance, Xetra, Claude API).
 
 * **`xetra_t7.py`**: Downloads and parses the Xetra T7 `allTradableInstruments.csv` from the Deutsche Börse network, extracting the raw universe of tradable securities.
 * **`market_api.py`**: `fetch_price_panel()` downloads the adjusted daily opens, highs, lows, closes and volumes of all tickers in batches (`price_download_batch_size`) together with the market index (`market_index_ticker`), re-downloads tickers that came back without data (`price_download_retries`, exponential backoff with jitter), drops the rows of the current Europe/Berlin day and returns a `PricePanel` (the price fields on the union calendar of the stocks, the index closes and the tickers without data). `save_price_panel()` and `load_price_panel()` store a panel as CSV files (the `--price-cache` of the variable review).
 * **`funds_api.py`**: Returns the financial statements of a ticker from the local cache (`data/raw/fundamentals/`), falling back to Yahoo Finance, filtered to the `FUNDAMENTAL_UNIVERSE`. It warns when the cache manifest shows that the cache is older than `fundamentals_max_age_days`.
-* **`company_profile.py`**: Uses the Gemini API (model `gemini_model` in `config/settings.yaml`) to generate a one-sentence description for a ticker. Results are cached in `data/processed/company_profiles_cache.json`, which the pipeline commits, so only new tickers are requested.
+* **`company_profile.py`**: Uses the Claude API (model `company_profile_model` in `config/settings.yaml`) to generate a one-sentence description for a ticker. Results are cached in `data/processed/company_profiles_cache.json`, which the pipeline commits, so only new tickers are requested.
 
 ## 2. `processing/`
 Responsible for qualifying the universe, building the Step 1 inputs and the candidate pool, and evaluating past predictions.

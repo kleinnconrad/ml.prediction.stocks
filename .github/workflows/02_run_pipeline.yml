@@ -26,7 +26,7 @@ jobs:
 
       - name: Execute Step 1 Model
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: uv run --locked python scripts/02_run_step1.py
 
       # A missing file fails this job instead of the downloads in the three Step 2 shards

@@ -37,7 +37,7 @@ def test_settings_contain_parameters_used_by_the_pipeline() -> None:
                 'step1_ffill_limit_days', 'step1_validation_years', 'step1_min_stocks_per_date',
                 'step1_bootstrap_block_months', 'step1_bootstrap_replications', 'step1_bootstrap_seed',
                 'step1_min_validation_auc_lower', 'price_download_batch_size', 'price_download_retries',
-                'min_step2_score', 'min_price_eur', 'gemini_model', 'xetra_t7_url', 'step1_min_history_days',
+                'min_step2_score', 'min_price_eur', 'company_profile_model', 'xetra_t7_url', 'step1_min_history_days',
                 'step1_features_adopted', 'market_index_ticker'):
         assert key in settings
     assert all(key in settings for key in REVIEW_PARAMETER_KEYS)

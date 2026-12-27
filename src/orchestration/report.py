@@ -199,7 +199,7 @@ def update_profile_cache(predictions: List[Dict[str, Any]], cache_path: str) -> 
     Adds the company profiles of the consolidated predictions to the profile cache.
     
     The cache is committed by the pipeline, so the next run reads descriptions from it
-    instead of requesting all of them from the Gemini API again.
+    instead of requesting all of them from the Claude API again.
     
     Args:
         predictions (List[Dict[str, Any]]): Consolidated payloads.
