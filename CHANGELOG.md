@@ -1,5 +1,26 @@
 # Changelog
 
+## [4.0.0](https://github.com/kleinnconrad/ml.prediction.stocks/compare/v3.3.0...v4.0.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **profiles:** write the company descriptions with the Claude API instead of the Gemini API
+
+### Features
+
+* **profiles:** write the company descriptions with the Claude API instead of the Gemini API ([7ca16e2](https://github.com/kleinnconrad/ml.prediction.stocks/commit/7ca16e2fa6208d6290aaed412837a48e5ab04087))
+
+
+### Bug Fixes
+
+* **step2:** use Operating Revenue when Total Revenue is missing ([f3971f4](https://github.com/kleinnconrad/ml.prediction.stocks/commit/f3971f43d925eacf846af4b38e48e958983ee89c))
+
+
+### Documentation
+
+* mention the Claude skills derived from this project ([e51bdc2](https://github.com/kleinnconrad/ml.prediction.stocks/commit/e51bdc2a3f5f6eafe158bf922938369e0b10aac1))
+
 ## [3.3.0](https://github.com/kleinnconrad/ml.prediction.stocks/compare/v3.2.0...v3.3.0) (2026-12-12)
 
 
