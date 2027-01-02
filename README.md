@@ -20,7 +20,7 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 ## Current buy candidates
 
 <!-- BEGIN GENERATED: buy-candidates -->
-16 stocks out of 358 ranked passed both steps in the run of 2027-01-01 on the closing prices of 2026-12-30.
+15 stocks out of 360 ranked passed both steps in the run of 2027-01-02 on the closing prices of 2026-12-30.
 
 | Step 1 rank | Company | Ticker | Close (EUR) | Step 2 rules met |
 |---:|---|---|---:|---|
@@ -28,18 +28,17 @@ Every night this project ranks about 400 German stocks listed on Xetra by how li
 | 3 | AIXTRON SE NA O.N. | AIXA.DE | 30.87 | 6 of 6 |
 | 4 | INFINEON TECH.AG NA O.N. | IFX.DE | 49.44 | 8 of 10 |
 | 5 | SMA SOLAR TECHNOL.AG | S92.DE | 54.15 | 9 of 9 |
-| 8 | GFT TECHNOLOGIES SE | GFT.DE | 27.50 | 8 of 9 |
+| 9 | GFT TECHNOLOGIES SE | GFT.DE | 27.50 | 8 of 9 |
 | 11 | DRAEGERWERK VZO O.N. | DRW3.DE | 125.00 | 9 of 10 |
-| 12 | BASLER AG O.N. | BSL.DE | 25.15 | 9 of 10 |
+| 13 | BASLER AG O.N. | BSL.DE | 25.15 | 9 of 10 |
 | 17 | NORDEX SE O.N. | NDX1.DE | 41.22 | 9 of 10 |
-| 19 | HENSOLDT AG INH O.N. | HAG.DE | 98.78 | 9 of 10 |
-| 21 | REDCARE PHARMACY INH. | RDC.DE | 64.00 | 9 of 10 |
-| 22 | SCHOTT PHARMA INH O.N. | 1SXP.DE | 22.60 | 7 of 9 |
-| 25 | SIEMENS ENERGY AG NA O.N. | ENR.DE | 139.96 | 9 of 10 |
-| 28 | SAP SE O.N. | SAP.DE | 195.50 | 7 of 10 |
-| 29 | IONOS GROUP SE NA O.N. | IOS.DE | 38.44 | 7 of 10 |
+| 20 | SCHOTT PHARMA INH O.N. | 1SXP.DE | 22.60 | 7 of 9 |
+| 21 | HENSOLDT AG INH O.N. | HAG.DE | 98.78 | 9 of 10 |
+| 22 | REDCARE PHARMACY INH. | RDC.DE | 64.00 | 9 of 10 |
+| 26 | SIEMENS ENERGY AG NA O.N. | ENR.DE | 139.96 | 9 of 10 |
+| 27 | SAP SE O.N. | SAP.DE | 195.50 | 7 of 10 |
+| 30 | IONOS GROUP SE NA O.N. | IOS.DE | 38.44 | 7 of 10 |
 | 34 | QIAGEN NV EO -,01 | QIA.DE | 45.60 | 9 of 10 |
-| 36 | ADIDAS AG NA O.N. | ADS.DE | 165.50 | 6 of 7 |
 
 1 more at or below EUR 10 is left out, as on the dashboard. Step 2 read the financial statements cached on 2026-12-18.
 <!-- END GENERATED: buy-candidates -->
@@ -63,13 +62,13 @@ A stock counts as a gain if its close 126 trading days later is at least 10% abo
 <!-- BEGIN GENERATED: model-metrics -->
 ![Share of stocks per score group that gained at least 10% within 126 trading days](docs/charts/lift_hit_rate.svg)
 
-The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 39.5% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 25.3%, and among all ranked stocks 32.5% (the dashed line). The axis starts at 25%, not at zero, to make the differences between the groups visible.
+The stocks of every test date are split into 10 groups of equal size by their model score. In the top group, 39.5% of the stocks gained at least 10% within 126 trading days. In the bottom group it was 24.9%, and among all ranked stocks 32.5% (the dashed line). The axis starts at 20%, not at zero, to make the differences between the groups visible.
 
 ![Mean return per score group over the next 126 trading days](docs/charts/lift_mean_return.svg)
 
-The mean return over those 126 trading days was 9.5% in the top group, 1.6% in the bottom group and 3.7% for all ranked stocks. Without 2020, the best year of the top group, its mean return was 5.2%, against 0.5% for all ranked stocks.
+The mean return over those 126 trading days was 9.7% in the top group, 1.5% in the bottom group and 3.7% for all ranked stocks. Without 2020, the best year of the top group, its mean return was 5.4%, against 0.5% for all ranked stocks.
 
-Measured out of sample on 90 month-ends from 2019 to 2026. AUC of the ranking: 0.560 (95% interval 0.544 to 0.574). Model gate: passed. Recomputed in the run of 2027-01-01.
+Measured out of sample on 90 month-ends from 2019 to 2026. AUC of the ranking: 0.560 (95% interval 0.544 to 0.575). Model gate: passed. Recomputed in the run of 2027-01-02.
 <!-- END GENERATED: model-metrics -->
 
 The nightly pipeline run redraws the charts and rewrites the numbers as well. If the model had no skill, all bars would end at the dashed line; an AUC of 0.5 says the same. The edge is small, it was measured on past data, and in a single year the top group can do worse than the average stock.
